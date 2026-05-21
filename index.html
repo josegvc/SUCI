@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sistema Unificado de Consulta Inteligente (SUCI) — DEP 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --n:#1B3A6B;--nd:#0D1F3C;--nm:#2E5FA3;--nl:#4A7CC2;
+  --r:#C8102E;--rl:#FDEAED;
+  --g:#F0A500;
+  --bg:#F2F5FB;--bg2:#E4EBF7;--w:#FFFFFF;
+  --t:#0D1F3C;--t2:#4A5E7A;--t3:#8898AA;
+  --b:#CDD8EE;
+  --rad:12px;--rad2:20px;--rads:8px;
+  --sh:0 2px 14px rgba(27,58,107,.10);
+  --sh2:0 8px 32px rgba(27,58,107,.16);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--t);line-height:1.65;font-size:16px}
+a{color:inherit;text-decoration:none}
+img{display:block}
+
+/* ── NAV ──────────────────────────────────────────────────────────────────── */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;background:rgba(13,31,60,.97);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.07)}
+.nav-inner{max-width:1240px;margin:0 auto;padding:0 1.5rem;height:58px;display:flex;align-items:center;gap:1.5rem}
+.nav-logo{display:flex;align-items:center;gap:.55rem;flex-shrink:0}
+.nav-logo-icon{width:30px;height:30px;background:var(--r);border-radius:50%;display:flex;align-items:center;justify-content:center}
+.nav-logo-icon svg{width:18px;height:18px}
+.nav-brand{font-weight:600;font-size:.95rem;color:#fff}
+.nav-tag{background:rgba(200,16,46,.25);border:1px solid rgba(200,16,46,.5);color:#ff9aaa;font-size:.65rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:50px}
+.nav-links{display:flex;gap:.05rem;margin-left:auto}
+.nav-links a{color:rgba(255,255,255,.6);font-size:.82rem;padding:.38rem .85rem;border-radius:6px;transition:.15s;white-space:nowrap}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.nav-links a.cta{background:var(--r);color:#fff;margin-left:.4rem}
+.nav-links a.cta:hover{background:#a30c24}
+
+/* ── HERO ─────────────────────────────────────────────────────────────────── */
+.hero{min-height:100vh;background:var(--nd);padding:7rem 1.5rem 5rem;display:flex;align-items:center;position:relative;overflow:hidden}
+.hero-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(70,110,180,.3) 1px,transparent 1px);background-size:40px 40px;opacity:.5}
+.hero-glow1{position:absolute;width:800px;height:800px;border-radius:50%;background:radial-gradient(circle,rgba(200,16,46,.10),transparent 65%);top:-300px;right:-200px}
+.hero-glow2{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(46,95,163,.15),transparent 65%);bottom:-200px;left:-100px}
+.hero-inner{max-width:1240px;margin:0 auto;position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;gap:5rem;align-items:center;width:100%}
+.h-eye{display:inline-flex;align-items:center;gap:.5rem;background:rgba(200,16,46,.15);border:1px solid rgba(200,16,46,.35);color:#ff9aaa;font-size:.75rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.35rem 1rem;border-radius:50px;margin-bottom:1.75rem}
+.h-eye::before{content:'';width:6px;height:6px;border-radius:50%;background:#ff6b88;animation:blink 1.4s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+.hero h1{font-family:'Cormorant Garamond',serif;font-size:clamp(2.8rem,4.8vw,4.4rem);font-weight:700;color:#fff;line-height:1.07;margin-bottom:1.6rem;letter-spacing:-.01em}
+.hero h1 em{font-style:italic;color:var(--g)}
+.hero h1 strong{font-style:normal;color:#fff}
+.h-sub{color:rgba(255,255,255,.6);font-size:1.05rem;line-height:1.8;margin-bottom:2.5rem;font-weight:300;max-width:520px}
+.h-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:2.75rem}
+.h-tag{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:rgba(255,255,255,.65);font-size:.72rem;padding:.28rem .85rem;border-radius:50px;letter-spacing:.03em}
+.h-btns{display:flex;gap:.9rem;flex-wrap:wrap}
+.btn-p{background:var(--r);color:#fff;font-family:'Outfit',sans-serif;font-weight:500;font-size:.92rem;padding:.7rem 1.8rem;border-radius:var(--rads);border:none;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-p:hover{background:#a30c24;transform:translateY(-1px);box-shadow:0 4px 18px rgba(200,16,46,.35)}
+.btn-o{background:transparent;color:#fff;font-family:'Outfit',sans-serif;font-weight:400;font-size:.92rem;padding:.7rem 1.8rem;border-radius:var(--rads);border:1px solid rgba(255,255,255,.28);cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-o:hover{border-color:#fff;background:rgba(255,255,255,.07)}
+.h-stats{display:flex;gap:2.5rem;margin-top:3.5rem;padding-top:2rem;border-top:1px solid rgba(255,255,255,.09)}
+.h-stat .n{font-family:'Cormorant Garamond',serif;font-size:2.6rem;font-weight:700;color:#fff;line-height:1}
+.h-stat .l{font-size:.75rem;color:rgba(255,255,255,.45);margin-top:.2rem}
+
+/* Hero right - animated chat */
+.hero-chat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rad2);overflow:hidden}
+.hc-bar{background:rgba(0,0,0,.2);padding:.85rem 1.1rem;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:.7rem}
+.hc-dots{display:flex;gap:.35rem}
+.hc-dot{width:9px;height:9px;border-radius:50%}
+.hc-title{font-size:.78rem;color:rgba(255,255,255,.5);margin-left:.3rem;font-family:'JetBrains Mono',monospace}
+.hc-body{padding:1.25rem;min-height:360px;display:flex;flex-direction:column;gap:.75rem}
+.hc-msg{font-size:.83rem;line-height:1.6;max-width:90%;animation:fadein .4s ease both}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hc-msg.user{background:rgba(200,16,46,.18);border:1px solid rgba(200,16,46,.3);color:rgba(255,255,255,.9);padding:.65rem 1rem;border-radius:var(--rads) var(--rads) var(--rads) 2px;align-self:flex-end;font-style:italic}
+.hc-msg.ai{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.85);padding:.65rem 1rem;border-radius:2px var(--rads) var(--rads) var(--rads)}
+.hc-msg.ai .src{display:inline-block;background:rgba(240,165,0,.2);border:1px solid rgba(240,165,0,.4);color:#ffd166;font-size:.65rem;font-family:'JetBrains Mono',monospace;padding:.1rem .5rem;border-radius:3px;margin-bottom:.35rem}
+.hc-input-row{padding:.85rem 1.1rem;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:.7rem;align-items:center}
+.hc-input{flex:1;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.12);border-radius:var(--rads);padding:.55rem .9rem;color:rgba(255,255,255,.7);font-size:.8rem;font-family:'JetBrains Mono',monospace;display:flex;align-items:center;gap:.5rem}
+.hc-cursor{display:inline-block;width:2px;height:.9em;background:var(--g);vertical-align:middle;animation:cur .7s step-end infinite}
+@keyframes cur{0%,100%{opacity:1}50%{opacity:0}}
+.hc-send{background:var(--r);border:none;color:#fff;border-radius:6px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+
+/* ── SHARED ───────────────────────────────────────────────────────────────── */
+.sec{padding:6rem 1.5rem}
+.sec-w{background:var(--w)}
+.sec-d{background:var(--bg2)}
+.sec-n{background:var(--nd)}
+.inner{max-width:1240px;margin:0 auto}
+.sec-lbl{font-size:.72rem;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--r);margin-bottom:.7rem}
+.sec-lbl.light{color:#ff9aaa}
+.sec-title{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,3vw,2.8rem);font-weight:700;color:var(--nd);line-height:1.15;margin-bottom:.9rem}
+.sec-title.light{color:#fff}
+.sec-sub{color:var(--t2);font-size:.98rem;font-weight:300;line-height:1.75;max-width:580px}
+.sec-sub.light{color:rgba(255,255,255,.5)}
+.sec-hd{margin-bottom:3.5rem}
+
+/* ── PROBLEM ──────────────────────────────────────────────────────────────── */
+.pain-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:3rem}
+.pain-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--rad);padding:2rem 1.5rem;transition:.25s}
+.pain-card:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.pain-ico{font-size:2.2rem;margin-bottom:1.1rem}
+.pain-card h3{color:#fff;font-size:.97rem;font-weight:500;margin-bottom:.65rem}
+.pain-card p{color:rgba(255,255,255,.45);font-size:.83rem;line-height:1.72}
+.sol-box{margin-top:2.5rem;background:rgba(200,16,46,.1);border:1px solid rgba(200,16,46,.25);border-radius:var(--rad);padding:2rem;display:grid;grid-template-columns:auto 1fr;gap:1.5rem;align-items:center}
+.sol-arrow{font-size:2.5rem;color:var(--g)}
+.sol-box h3{color:#fff;font-size:1.1rem;font-weight:500;margin-bottom:.4rem}
+.sol-box p{color:rgba(255,255,255,.5);font-size:.85rem;line-height:1.7}
+
+/* ── EPICS GRID ───────────────────────────────────────────────────────────── */
+.epics-wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:.85rem}
+.epic-card{background:var(--w);border:1px solid var(--b);border-radius:var(--rad);padding:1.1rem 1.2rem;cursor:pointer;position:relative;overflow:hidden;transition:.22s}
+.epic-card::after{content:'';position:absolute;inset:0 0 0 0;border-radius:var(--rad);border-bottom:3px solid var(--ec,var(--r));opacity:0;transition:.25s}
+.epic-card:hover{box-shadow:var(--sh);border-color:var(--ec,var(--r));transform:translateY(-2px)}
+.epic-card:hover::after{opacity:1}
+.epic-id{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ec,var(--r));margin-bottom:.45rem}
+.epic-nm{font-size:.85rem;font-weight:500;color:var(--nd);line-height:1.42;margin-bottom:.4rem}
+.epic-ct{font-size:.72rem;color:var(--t3)}
+
+/* ── INTERACTIVE DEMO ─────────────────────────────────────────────────────── */
+.demo-wrap{display:grid;grid-template-columns:270px 1fr;gap:1.75rem;margin-top:2rem}
+.demo-qs{background:var(--w);border:1px solid var(--b);border-radius:var(--rad);overflow:hidden}
+.demo-qs-hd{padding:.9rem 1.2rem;font-size:.7rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);border-bottom:1px solid var(--b)}
+.dq{display:block;width:100%;text-align:left;padding:.85rem 1.2rem;border:none;background:none;cursor:pointer;font-family:'Outfit',sans-serif;font-size:.82rem;color:var(--t2);border-bottom:1px solid var(--b);line-height:1.45;transition:.13s}
+.dq:last-child{border-bottom:none}
+.dq:hover{background:var(--bg2);color:var(--nd)}
+.dq.active{background:var(--nd);color:#fff;font-weight:500}
+.dq .ql{display:block;font-size:.63rem;letter-spacing:.08em;text-transform:uppercase;opacity:.55;margin-bottom:.18rem}
+.demo-panel{background:var(--w);border:1px solid var(--b);border-radius:var(--rad);min-height:520px;overflow:hidden;display:flex;flex-direction:column}
+.dp-top{background:var(--bg);padding:1.1rem 1.3rem;border-bottom:1px solid var(--b);display:flex;align-items:center;gap:.75rem}
+.dp-search{flex:1;background:var(--w);border:1.5px solid var(--b);border-radius:var(--rads);padding:.55rem .95rem;display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--t);transition:.2s}
+.dp-search:focus-within{border-color:var(--nm)}
+.dp-qi{color:var(--t3);font-size:.95rem;flex-shrink:0}
+#dp-txt{flex:1;font-family:'Outfit',sans-serif;font-size:.87rem;color:var(--t)}
+.dp-run{background:var(--n);color:#fff;border:none;border-radius:var(--rads);padding:.5rem 1.2rem;font-size:.82rem;font-family:'Outfit',sans-serif;cursor:pointer;font-weight:500;flex-shrink:0;transition:.15s}
+.dp-run:hover{background:var(--nm)}
+.dp-body{flex:1;padding:1.5rem;overflow-y:auto}
+.dp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:400px;color:var(--t3);gap:.8rem}
+
+/* Result components */
+.rsb{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid var(--b)}
+.rs-from{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3)}
+.rs-tag{background:var(--nd);color:#fff;font-size:.68rem;padding:.2rem .7rem;border-radius:4px;font-weight:500}
+.rs-ts{font-size:.7rem;color:var(--t3)}
+.rcard{background:var(--bg);border:1px solid var(--b);border-radius:var(--rads);padding:1.25rem;margin-bottom:.75rem}
+.rcard h3{font-size:.98rem;font-weight:600;color:var(--nd);margin-bottom:.25rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.rcard-sub{font-size:.78rem;color:var(--t2);margin-bottom:.85rem}
+.rf{display:flex;justify-content:space-between;align-items:flex-start;padding:.42rem 0;border-bottom:1px solid var(--b);font-size:.83rem;gap:.75rem}
+.rf:last-child{border-bottom:none}
+.rf-l{color:var(--t2);font-size:.77rem;flex-shrink:0}
+.rf-v{color:var(--nd);font-weight:500;font-size:.83rem;text-align:right}
+.rbadge{display:inline-block;padding:.15rem .65rem;border-radius:4px;font-size:.7rem;font-weight:500}
+.bg{background:#E5F5EC;color:#15693A}
+.br{background:var(--rl);color:var(--r)}
+.bb{background:#E3EDF8;color:#1A4E8A}
+.by{background:#FFF4DE;color:#8A5E00}
+.rst{font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin:1rem 0 .5rem}
+.hito{display:flex;align-items:center;gap:.75rem;padding:.45rem 0;border-bottom:1px solid var(--b);font-size:.8rem}
+.hito-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.hito-label{flex:1;color:var(--t2)}
+.hito-date{color:var(--t3);font-size:.73rem;white-space:nowrap}
+.ra{display:flex;gap:.55rem;margin-top:1rem;flex-wrap:wrap}
+.raBtn{background:none;border:1px solid var(--b);border-radius:var(--rads);padding:.32rem .85rem;font-size:.76rem;font-family:'Outfit',sans-serif;color:var(--t2);cursor:pointer;display:flex;align-items:center;gap:.35rem;transition:.13s}
+.raBtn:hover{border-color:var(--n);color:var(--n);background:var(--bg2)}
+.doc-row{display:flex;align-items:center;gap:.75rem;padding:.6rem;background:var(--w);border:1px solid var(--b);border-radius:var(--rads);margin-bottom:.4rem}
+.doc-ic{width:34px;height:34px;border-radius:6px;background:var(--nd);display:flex;align-items:center;justify-content:center;color:#fff;font-size:.62rem;font-weight:700;flex-shrink:0}
+.doc-nm{flex:1;font-size:.81rem;color:var(--nd);font-weight:500;line-height:1.4}
+.doc-dt{font-size:.7rem;color:var(--t3);white-space:nowrap}
+.doc-dl{background:var(--bg2);border:1px solid var(--b);border-radius:4px;padding:.2rem .65rem;font-size:.7rem;color:var(--n);cursor:pointer;font-family:'Outfit',sans-serif;flex-shrink:0}
+.ai-box{background:linear-gradient(135deg,#EBF2FC,#F5F0FF);border:1px solid #C2D4F0;border-radius:var(--rads);padding:.9rem 1.1rem;font-size:.82rem;color:#1A3A6B;line-height:1.65;margin-top:.75rem}
+.ai-box strong{color:var(--nd)}
+.dis-box{background:#FFF8E6;border:1px solid #FAD678;border-radius:var(--rads);padding:1rem;font-size:.83rem;color:#7A5200}
+.dis-opts{display:flex;flex-direction:column;gap:.45rem;margin-top:.75rem}
+.dis-opt{background:var(--w);border:1px solid var(--b);border-radius:6px;padding:.55rem .9rem;font-size:.82rem;color:var(--nd);cursor:pointer;text-align:left;font-family:'Outfit',sans-serif;transition:.13s;display:flex;align-items:center;gap:.6rem}
+.dis-opt:hover{background:var(--bg2);border-color:var(--n)}
+.dis-opt-id{background:var(--n);color:#fff;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:600;flex-shrink:0}
+
+/* ── STORIES ──────────────────────────────────────────────────────────────── */
+.stabs{display:flex;gap:.3rem;flex-wrap:wrap;padding-bottom:1px;border-bottom:2px solid var(--b);margin-bottom:2.5rem}
+.stab{background:none;border:none;border-bottom:2.5px solid transparent;padding:.55rem 1rem;font-family:'Outfit',sans-serif;font-size:.82rem;font-weight:500;color:var(--t2);cursor:pointer;margin-bottom:-2px;transition:.13s;white-space:nowrap}
+.stab:hover{color:var(--nd)}
+.stab.on{color:var(--nd);border-bottom-color:var(--n)}
+.spanel{display:none}.spanel.on{display:block}
+.sg-lbl{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:600;color:var(--nd);margin-bottom:.2rem}
+.sg-desc{font-size:.83rem;color:var(--t2);margin-bottom:1.5rem;line-height:1.6}
+.sacc{border:1px solid var(--b);border-radius:var(--rads);margin-bottom:.55rem;overflow:hidden}
+.sacc-hd{display:flex;align-items:center;gap:.75rem;padding:.95rem 1.2rem;cursor:pointer;background:var(--bg);transition:.13s;user-select:none}
+.sacc-hd:hover{background:var(--bg2)}
+.sacc-num{width:30px;height:30px;border-radius:50%;background:var(--nd);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.73rem;font-weight:600;flex-shrink:0}
+.sacc-ti{flex:1;font-size:.89rem;font-weight:500;color:var(--nd);line-height:1.35}
+.sacc-ep{font-size:.68rem;background:var(--bg2);border:1px solid var(--b);padding:.15rem .6rem;border-radius:4px;color:var(--t2);font-weight:600;flex-shrink:0}
+.sacc-usr{font-size:.68rem;color:var(--t3);max-width:200px;text-align:right;display:none}
+.sacc-ch{color:var(--t3);font-size:.85rem;transition:.22s;flex-shrink:0}
+.sacc.open .sacc-ch{transform:rotate(180deg)}
+.sacc-body{display:none;padding:1.2rem 1.2rem 1.2rem 4.3rem;border-top:1px solid var(--b);background:var(--w)}
+.sacc.open .sacc-body{display:block}
+.hu-stmt{font-size:.84rem;color:var(--t2);margin-bottom:1rem;line-height:1.7;background:var(--bg);border-radius:6px;padding:.75rem 1rem;border-left:3px solid var(--n)}
+.hu-stmt strong{color:var(--nd)}
+.crit-title{font-size:.68rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--t3);margin-bottom:.5rem}
+.crit-list{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.crit-list li{display:flex;gap:.65rem;font-size:.81rem;color:var(--t2);line-height:1.6}
+.crit-n{min-width:22px;height:22px;border-radius:50%;background:var(--nd);color:#fff;display:flex;align-items:center;justify-content:center;font-size:.64rem;font-weight:600;flex-shrink:0;margin-top:1px}
+
+/* ── STAKEHOLDERS ─────────────────────────────────────────────────────────── */
+.sth-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:1rem}
+.sth-col{background:var(--w);border:1px solid var(--b);border-radius:var(--rad);overflow:hidden}
+.sth-hd{padding:1.5rem 1.75rem;background:var(--nd);color:#fff}
+.sth-hd.it{background:var(--nm)}
+.sth-hd h3{font-size:1.05rem;font-weight:500;margin-bottom:.3rem}
+.sth-hd p{font-size:.8rem;opacity:.55}
+.ben-list{padding:1.5rem 1.75rem}
+.ben{display:flex;gap:.85rem;padding:.8rem 0;border-bottom:1px solid var(--b)}
+.ben:last-child{border-bottom:none}
+.ben-ic{font-size:1.3rem;width:34px;flex-shrink:0;padding-top:.05rem}
+.ben h4{font-size:.88rem;font-weight:500;color:var(--nd);margin-bottom:.2rem}
+.ben p{font-size:.78rem;color:var(--t2);line-height:1.62}
+
+/* ── ROADMAP ──────────────────────────────────────────────────────────────── */
+.rm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-top:1rem}
+.rm-col-hd{display:flex;align-items:center;gap:.6rem;padding:.9rem 1.1rem;border-radius:var(--rads) var(--rads) 0 0}
+.rm-col-hd h3{color:#fff;font-size:.88rem;font-weight:600}
+.rh-a{background:var(--r)}
+.rh-m{background:var(--nm)}
+.rh-b{background:var(--t2)}
+.rmpill{background:var(--w);border:1px solid var(--b);border-radius:var(--rads);padding:.45rem .85rem;margin-bottom:.4rem;font-size:.78rem;color:var(--nd);display:flex;align-items:center;gap:.45rem}
+.rmpill::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--pc,var(--r));flex-shrink:0}
+.pc-a{--pc:var(--r)}.pc-m{--pc:var(--nm)}.pc-b{--pc:var(--t2)}
+
+/* ── ARCH ─────────────────────────────────────────────────────────────────── */
+.arch-layers{display:flex;flex-direction:column;gap:1.25rem;margin-top:2.5rem}
+.arch-l{background:var(--w);border:1px solid var(--b);border-radius:var(--rad);padding:1.5rem}
+.arch-l-ti{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:1rem}
+.arch-nodes{display:flex;flex-wrap:wrap;gap:.6rem}
+.anode{padding:.45rem 1rem;border-radius:var(--rads);font-size:.8rem;font-weight:500;border:1px solid}
+.an-ui{background:#E3EDF8;color:#1A4E8A;border-color:#B3C9E8}
+.an-ai{background:#FFF4DE;color:#8A5E00;border-color:#FAD678}
+.an-db{background:#E5F5EC;color:#15693A;border-color:#9EDBB5}
+.an-sec{background:var(--rl);color:var(--r);border-color:#F5B8C0}
+.an-doc{background:#ECF9F2;color:#0E6648;border-color:#80D9AE}
+.arch-arrow{text-align:center;color:var(--t3);padding:.2rem 0;font-size:.9rem}
+
+/* ── FOOTER ───────────────────────────────────────────────────────────────── */
+footer{background:var(--nd);padding:2.5rem 1.5rem;color:rgba(255,255,255,.35);font-size:.8rem}
+.foot-inner{max-width:1240px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.foot-brand{color:#fff;font-weight:600;font-size:.9rem;margin-bottom:.25rem}
+.foot-sub{font-size:.72rem;color:rgba(255,255,255,.28)}
+
+/* ── RESPONSIVE ───────────────────────────────────────────────────────────── */
+@media(max-width:1024px){.hero-inner{grid-template-columns:1fr}.hero-right{display:none}}
+@media(max-width:860px){.pain-grid,.sth-grid,.rm-grid{grid-template-columns:1fr 1fr}.demo-wrap{grid-template-columns:1fr}}
+@media(max-width:560px){.pain-grid,.rm-grid{grid-template-columns:1fr}.nav-links a:not(.cta){display:none}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-icon"><svg viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="#fff" stroke-width="1.3"/><path d="M5 9a4 4 0 0 1 8 0M7 9a2 2 0 0 1 4 0" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/><circle cx="9" cy="9" r="1.2" fill="#fff"/></svg></div>
+      <span class="nav-brand">SUCI</span>
+      <span class="nav-tag">DEP 2026</span>
+    </div>
+    <div class="nav-links">
+      <a href="#problema">Problema</a>
+      <a href="#funciones">Épicas</a>
+      <a href="#demo">Demo</a>
+      <a href="#historias">Historias</a>
+      <a href="#beneficios">Beneficios</a>
+      <a href="#arquitectura">Arquitectura</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#roadmap" class="cta">Ver prioridades →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="inicio">
+  <div class="hero-dots"></div><div class="hero-glow1"></div><div class="hero-glow2"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="h-eye">Departamento de Innovación Estratégica · CFIA</div>
+      <h1>Sistema Unificado de<br>Consulta <em>Inteligente</em><br><strong>(SUCI)</strong></h1>
+      <p class="h-sub">Motor de búsqueda empresarial con IA que unifica el acceso a todos los sistemas del CFIA mediante lenguaje natural — sin conocer la estructura de las bases de datos, sin cambiar de pantalla, sin depender de nadie más.</p>
+      <div class="h-tags">
+        <span class="h-tag">Lenguaje natural</span>
+        <span class="h-tag">Búsqueda semántica + RAG</span>
+        <span class="h-tag">Multi-turno conversacional</span>
+        <span class="h-tag">Desambiguación automática</span>
+        <span class="h-tag">Zero-alucinación</span>
+        <span class="h-tag">Control de acceso por rol</span>
+        <span class="h-tag">Auditoría inmutable</span>
+      </div>
+      <div class="h-btns">
+        <button class="btn-p" onclick="goTo('demo')">▶ Ver demo interactivo</button>
+        <button class="btn-o" onclick="goTo('historias')">Ver 39 historias de usuario</button>
+      </div>
+      <div class="h-stats">
+        <div class="h-stat"><div class="n">39</div><div class="l">Historias de usuario</div></div>
+        <div class="h-stat"><div class="n">15</div><div class="l">Épicas funcionales</div></div>
+        <div class="h-stat"><div class="n">7</div><div class="l">Capacidades IA avanzada</div></div>
+        <div class="h-stat"><div class="n">6</div><div class="l">Perfiles de usuario</div></div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-chat">
+        <div class="hc-bar">
+          <div class="hc-dots"><div class="hc-dot" style="background:#FF5F57"></div><div class="hc-dot" style="background:#FEBC2E"></div><div class="hc-dot" style="background:#28C840"></div></div>
+          <div class="hc-title">SUCI — DEP</div>
+        </div>
+        <div class="hc-body" id="hc-body"></div>
+        <div class="hc-input-row">
+          <div class="hc-input"><span id="hc-typing"></span><span class="hc-cursor"></span></div>
+          <div class="hc-send"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="sec sec-n" id="problema">
+  <div class="inner">
+    <div class="sec-lbl light">El problema actual</div>
+    <h2 class="sec-title light" style="max-width:620px">Los funcionarios acceden más de 6 sistemas distintos para responder una sola consulta</h2>
+    <p class="sec-sub light">Miembros, APC, APT, Bitácora Digital, Workspace y Facturación — cada uno con su propia lógica. El resultado: tiempo perdido, errores de transcripción y consultas que dependen de una persona que "sabe dónde buscar".</p>
+    <div class="pain-grid">
+      <div class="pain-card"><div class="pain-ico">🗂️</div><h3>Información fragmentada</h3><p>No existe una vista unificada. Para analizar un caso se requiere abrir múltiples sistemas simultáneamente y ensamblar la información manualmente.</p></div>
+      <div class="pain-card"><div class="pain-ico">⏱️</div><h3>Consultas lentas y dependientes</h3><p>Respuestas que deberían tomar segundos consumen minutos y generan dependencia de otras personas que conocen cada sistema.</p></div>
+      <div class="pain-card"><div class="pain-ico">🔓</div><h3>Sin gobernanza unificada de datos</h3><p>No hay un control centralizado de quién accede a qué dato ni cuándo, lo que dificulta el cumplimiento de la Ley de Protección de Datos Personales.</p></div>
+    </div>
+    <div class="sol-box">
+      <div class="sol-arrow">→</div>
+      <div><h3>La solución: un único punto de acceso con IA</h3><p>SUCI permite hacer preguntas en lenguaje natural, como le escribiría a un colega, y recibe respuestas integradas, con fuente identificada y acotadas a sus permisos — directamente en un chat institucional.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ÉPICAS -->
+<section class="sec sec-w" id="funciones">
+  <div class="inner">
+    <div class="sec-hd">
+      <div class="sec-lbl">Áreas funcionales</div>
+      <h2 class="sec-title">15 épicas · 39 historias de usuario</h2>
+      <p class="sec-sub">Cada épica agrupa capacidades para un dominio específico del CFIA DEP. Haga clic en cualquiera para ver sus historias.</p>
+    </div>
+    <div class="epics-wrap" id="epics-wrap"></div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section class="sec sec-d" id="demo">
+  <div class="inner">
+    <div class="sec-hd">
+      <div class="sec-lbl">Demo interactivo</div>
+      <h2 class="sec-title">Así responde SUCI</h2>
+      <p class="sec-sub">Haga clic en cualquier consulta de ejemplo para ver el tipo de resultado que el sistema generaría. Cada escenario corresponde a una historia de usuario real.</p>
+    </div>
+    <div class="demo-wrap">
+      <div class="demo-qs">
+        <div class="demo-qs-hd">Consultas de ejemplo</div>
+        <button class="dq" onclick="runDemo(0)"><span class="ql">HU-6 · CME — Miembros</span>Información del profesional carnet IC-12345</button>
+        <button class="dq" onclick="runDemo(1)"><span class="ql">HU-12 · CIPC — Proyectos APC</span>Línea de tiempo del proyecto CFIA-2024-005832</button>
+        <button class="dq" onclick="runDemo(2)"><span class="ql">HU-14 · SBD — Bitácora</span>Estado y última actividad bitácora 58320</button>
+        <button class="dq" onclick="runDemo(3)"><span class="ql">HU-15 · CIPT — Contratos APT</span>Estado del contrato APT-2023-0891</button>
+        <button class="dq" onclick="runDemo(4)"><span class="ql">HU-18 · BADEP — Resumen IA</span>Resumen del oficio DEP-OF-2024-0892 sobre honorarios e IVA</button>
+        <button class="dq" onclick="runDemo(5)"><span class="ql">HU-24 · BAIR — Regencia</span>Resumen del informe IR-CAV-2024-0334</button>
+        <button class="dq" onclick="runDemo(6)"><span class="ql">HU-34 · EBR — Desambiguación</span>Carlos Alvarado CFIA</button>
+        <button class="dq" onclick="runDemo(7)"><span class="ql">HU-33 · EBR — Multi-turno</span>Proyectos del propietario Juan Pérez → solo en Cartago</button>
+      </div>
+      <div class="demo-panel">
+        <div class="dp-top">
+          <div class="dp-search"><span class="dp-qi">🔍</span><span id="dp-txt" style="color:var(--t3);font-size:.86rem">Seleccione una consulta de ejemplo…</span></div>
+          <button class="dp-run">Consultar</button>
+        </div>
+        <div class="dp-body" id="dp-body">
+          <div class="dp-empty">
+            <svg width="52" height="52" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7.5" stroke="currentColor" stroke-width="1.2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            <p style="font-size:.9rem">Seleccione una consulta para ver el resultado simulado</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORIAS -->
+<section class="sec sec-w" id="historias">
+  <div class="inner">
+    <div class="sec-hd">
+      <div class="sec-lbl">Historias de usuario</div>
+      <h2 class="sec-title">Detalle funcional completo — 39 historias</h2>
+      <p class="sec-sub">Cada historia define la necesidad del funcionario, el propósito de negocio y los criterios de aceptación técnicos que determinan cuándo está correctamente implementada.</p>
+    </div>
+    <div class="stabs" id="stabs"></div>
+    <div id="spanels"></div>
+  </div>
+</section>
+
+<!-- BENEFICIOS -->
+<section class="sec sec-d" id="beneficios">
+  <div class="inner">
+    <div class="sec-hd">
+      <div class="sec-lbl">Valor por audiencia</div>
+      <h2 class="sec-title">¿Qué gana cada parte?</h2>
+    </div>
+    <div class="sth-grid">
+      <div class="sth-col">
+        <div class="sth-hd"><h3>💼 Negocio / Dirección DEP</h3><p>Impacto operativo y estratégico</p></div>
+        <div class="ben-list">
+          <div class="ben"><div class="ben-ic">⚡</div><div><h4>Respuestas en segundos</h4><p>Cualquier funcionario puede obtener información consolidada de múltiples sistemas con una sola consulta en lenguaje natural.</p></div></div>
+          <div class="ben"><div class="ben-ic">🎯</div><div><h4>Información confiable y trazable</h4><p>El sistema RAG garantiza que cada respuesta proviene de datos reales del CFIA — con fuente, fecha y cita. Sin alucinaciones.</p></div></div>
+          <div class="ben"><div class="ben-ic">📊</div><div><h4>Análisis y jurisprudencia institucional</h4><p>Los equipos CRC, CAV y Tribunales de Honor pueden consultar tendencias, precedentes y estadísticas en segundos.</p></div></div>
+          <div class="ben"><div class="ben-ic">🔒</div><div><h4>Cumplimiento normativo</h4><p>Cada acceso queda auditado y los datos se filtran por rol. Compatible con la Ley de Protección de Datos Personales.</p></div></div>
+          <div class="ben"><div class="ben-ic">💬</div><div><h4>Chat multi-turno como interfaz</h4><p>El funcionario puede refinar su búsqueda progresivamente sin reescribir los filtros — el sistema recuerda el contexto de la sesión.</p></div></div>
+        </div>
+      </div>
+      <div class="sth-col">
+        <div class="sth-hd it"><h3>⚙️ Tecnologías de la Información</h3><p>Aspectos técnicos y de gobernanza</p></div>
+        <div class="ben-list">
+          <div class="ben"><div class="ben-ic">🏗️</div><div><h4>Sin modificar sistemas existentes</h4><p>El buscador actúa como capa de acceso inteligente sobre APC, APT, Miembros, Bitácora y Workspace vía conectores — los sistemas origen no cambian.</p></div></div>
+          <div class="ben"><div class="ben-ic">🧠</div><div><h4>Arquitectura RAG con cero alucinación</h4><p>El LLM solo genera respuestas con contexto de las bases de datos CFIA. Si no hay datos, responde que no encontró información — nunca inventa.</p></div></div>
+          <div class="ben"><div class="ben-ic">🔐</div><div><h4>Seguridad en capas (SSO + RBAC)</h4><p>Autenticación con el SSO institucional + matriz de roles configurable. El recorte de seguridad se aplica antes de que los datos lleguen al LLM.</p></div></div>
+          <div class="ben"><div class="ben-ic">📋</div><div><h4>Bitácora de auditoría inmutable</h4><p>Cada transacción genera un log inalterable con usuario, timestamp, consulta, fuentes consultadas y tipo de acción. Exportable para fiscalización.</p></div></div>
+          <div class="ben"><div class="ben-ic">📡</div><div><h4>Panel de monitoreo de fuentes</h4><p>Dashboard administrativo con estado de conectividad, última fecha de indexación y volumen de documentos vectorizados por fuente.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARQUITECTURA -->
+<section class="sec" style="background:#EBF1FA" id="arquitectura">
+  <div class="inner">
+    <div class="sec-hd">
+      <div class="sec-lbl">Vista técnica</div>
+      <h2 class="sec-title">Arquitectura conceptual</h2>
+      <p class="sec-sub">Cinco capas independientes. Los sistemas CFIA existentes no se modifican — el buscador opera como capa de acceso inteligente sobre ellos.</p>
+    </div>
+    <div class="arch-layers">
+      <div class="arch-l"><div class="arch-l-ti">1 · Capa de presentación — Interfaz de usuario (chat)</div><div class="arch-nodes"><div class="anode an-ui">Barra de búsqueda en lenguaje natural</div><div class="anode an-ui">Historial de sesión multi-turno</div><div class="anode an-ui">Visualización de resultados por fuente</div><div class="anode an-ui">Controles: copiar / exportar / redireccionar</div><div class="anode an-ui">Carga temporal de documentos locales</div><div class="anode an-ui">Panel de administración de fuentes</div></div></div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-l"><div class="arch-l-ti">2 · Capa de inteligencia — Motor de IA (RAG + LLM)</div><div class="arch-nodes"><div class="anode an-ai">Interpretación semántica (NLP)</div><div class="anode an-ai">Reconocimiento de entidades (NER)</div><div class="anode an-ai">Retrieval Augmented Generation (RAG)</div><div class="anode an-ai">Desambiguación interactiva</div><div class="anode an-ai">Memoria de sesión multi-turno</div><div class="anode an-ai">Generación de resúmenes estructurados</div><div class="anode an-ai">Anti-alucinación: citas numeradas y anclas</div></div></div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-l"><div class="arch-l-ti">3 · Capa de seguridad y gobernanza</div><div class="arch-nodes"><div class="anode an-sec">SSO institucional CFIA (autenticación)</div><div class="anode an-sec">Validación de token por petición</div><div class="anode an-sec">Recorte de seguridad dinámico por rol</div><div class="anode an-sec">Filtro RBAC a nivel de fila y columna</div><div class="anode an-sec">Bitácora de auditoría inmutable (TAC)</div><div class="anode an-sec">Caché de respuestas indexado por usuario</div></div></div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-l"><div class="arch-l-ti">4 · Capa de integración — Conectores de datos</div><div class="arch-nodes"><div class="anode an-db">Miembros CFIA</div><div class="anode an-db">APC / Tasación</div><div class="anode an-db">APT (Contratos)</div><div class="anode an-db">Bitácora Digital</div><div class="anode an-doc">Workspace (carpetas usuario)</div><div class="anode an-doc">Informes regencia (CAV)</div><div class="anode an-doc">Resoluciones Tribunales de Honor</div><div class="anode an-doc">Oficios DEP / FP / CRC / Minutas</div></div></div>
+      <div class="arch-arrow">↕</div>
+      <div class="arch-l"><div class="arch-l-ti">5 · Capa de indexación y vectorización</div><div class="arch-nodes"><div class="anode an-ai">Pipeline de extracción de texto (PDF, DOCX, XLSX)</div><div class="anode an-ai">Vectorización y base de conocimiento (embeddings)</div><div class="anode an-ai">Sincronización automática por fuente</div><div class="anode an-ai">Vectores efímeros para documentos locales</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="sec sec-w" id="roadmap">
+  <div class="inner">
+    <div class="sec-hd">
+      <div class="sec-lbl">Prioridades del MVP</div>
+      <h2 class="sec-title">¿Qué se construye primero?</h2>
+      <p class="sec-sub">Las historias se agrupan en tres niveles de prioridad para guiar la planificación incremental por sprints. Las 39 historias están distribuidas en alta, media y baja.</p>
+    </div>
+    <div class="rm-grid">
+      <div>
+        <div class="rm-col-hd rh-a"><h3>🔴 ALTA — Core MVP</h3></div>
+        <div class="rmpill pc-a">HU-1 · Búsqueda semántica híbrida (EBR)</div>
+        <div class="rmpill pc-a">HU-2 · Respuesta inteligente con trazabilidad</div>
+        <div class="rmpill pc-a">HU-4 · Segmentación por perfil (SSG)</div>
+        <div class="rmpill pc-a">HU-5 · Auditoría inmutable (TAC)</div>
+        <div class="rmpill pc-a">HU-6 · Consulta unificada de miembro (CME)</div>
+        <div class="rmpill pc-a">HU-7 · Condición histórica de miembro</div>
+        <div class="rmpill pc-a">HU-8 · Descarga segura del expediente</div>
+        <div class="rmpill pc-a">HU-10 · Localización de proyectos APC (CIPC)</div>
+        <div class="rmpill pc-a">HU-11 · Responsables del proyecto</div>
+        <div class="rmpill pc-a">HU-12 · Línea de tiempo del proyecto</div>
+        <div class="rmpill pc-a">HU-14 · Bitácora digital estado y descarga</div>
+        <div class="rmpill pc-a">HU-15 · Localización contratos APT (CIPT)</div>
+        <div class="rmpill pc-a">HU-35 · Zero-alucinación (RAG + citas)</div>
+        <div class="rmpill pc-a">HU-38 · Matriz de roles y permisos (SSG)</div>
+        <div class="rmpill pc-a">HU-39 · Recorte de seguridad dinámico por IA</div>
+      </div>
+      <div>
+        <div class="rm-col-hd rh-m"><h3>🔵 MEDIA — Segunda iteración</h3></div>
+        <div class="rmpill pc-m">HU-3 · Acciones sobre resultados (copiar/exportar)</div>
+        <div class="rmpill pc-m">HU-9 · Facturación del profesional (CFP)</div>
+        <div class="rmpill pc-m">HU-13 · Descarga de documentos del proyecto (RDD)</div>
+        <div class="rmpill pc-m">HU-16 · Georreferenciación y fincas APT</div>
+        <div class="rmpill pc-m">HU-17 · Búsqueda temática oficios DEP (BADEP)</div>
+        <div class="rmpill pc-m">HU-18 · Resumen IA de oficios DEP</div>
+        <div class="rmpill pc-m">HU-19 · Búsqueda cruzada CRC (BACRC)</div>
+        <div class="rmpill pc-m">HU-21 · Síntesis inteligente acuerdos/laudos</div>
+        <div class="rmpill pc-m">HU-22 · Búsqueda BAIR por tipo de proyecto</div>
+        <div class="rmpill pc-m">HU-23 · Búsqueda BAIR por catálogo de faltas</div>
+        <div class="rmpill pc-m">HU-24 · Resumen estructurado informe regencia</div>
+        <div class="rmpill pc-m">HU-26 · Resumen resoluciones Tribunales de Honor</div>
+        <div class="rmpill pc-m">HU-33 · Búsqueda multi-turno conversacional</div>
+        <div class="rmpill pc-m">HU-34 · Desambiguación interactiva de entidades</div>
+        <div class="rmpill pc-m">HU-36 · Panel de monitoreo de fuentes (TAC)</div>
+      </div>
+      <div>
+        <div class="rm-col-hd rh-b"><h3>⚪ BAJA — Iteraciones futuras</h3></div>
+        <div class="rmpill pc-b">HU-20 · Análisis estadístico CRC</div>
+        <div class="rmpill pc-b">HU-25 · Filtrado por recomendación CAV</div>
+        <div class="rmpill pc-b">HU-27 · Búsqueda por figura procesal TH</div>
+        <div class="rmpill pc-b">HU-28 · Análisis proporcionalidad sanciones TH</div>
+        <div class="rmpill pc-b">HU-29 · Oficios Formación Profesional (BAOFP)</div>
+        <div class="rmpill pc-b">HU-30 · Extracción fundamentos normativos</div>
+        <div class="rmpill pc-b">HU-31 · Búsqueda minutas comisiones (BAMC)</div>
+        <div class="rmpill pc-b">HU-32 · Síntesis analítica de minutas</div>
+        <div class="rmpill pc-b">HU-37 · Documentos locales carga temporal</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div><div class="foot-brand">Sistema Unificado de Consulta Inteligente (SUCI) — Dirección de Ejercicio Profesional</div><div class="foot-sub">Departamento de Innovación Estratégica · 39 historias de usuario · 15 épicas · Versión 2026</div></div>
+    <div style="text-align:right"><div>Documento de prototipado funcional</div><div style="margin-top:.2rem;font-size:.7rem;color:rgba(255,255,255,.2)">Preparado para presentación a negocio y TI</div></div>
+  </div>
+</footer>
+
+<script>
+function goTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+
+// ── EPICS ─────────────────────────────────────────────────────────────────────
+const EPICS=[
+  {id:'EBR',nm:'Experiencia de Búsqueda y Recuperación Inteligente',ct:6,col:'#1B3A6B'},
+  {id:'SSG',nm:'Seguridad, Segmentación y Gobierno del Acceso',ct:4,col:'#7B1D1D'},
+  {id:'TAC',nm:'Trazabilidad, Auditoría y Cumplimiento',ct:2,col:'#C8102E'},
+  {id:'CME',nm:'Consulta de Miembros y Expediente Profesional',ct:3,col:'#2E5FA3'},
+  {id:'CFP',nm:'Consulta de Facturación y Estado de Pago',ct:1,col:'#4A7CC2'},
+  {id:'CIPC',nm:'Consulta Integral de Proyectos APC/Tasación',ct:3,col:'#0E5B8F'},
+  {id:'RDD',nm:'Recuperación y Descarga de Documentos del Proyecto',ct:1,col:'#0F6E56'},
+  {id:'SBD',nm:'Seguimiento de Bitácora Digital',ct:1,col:'#0C447C'},
+  {id:'CIPT',nm:'Consulta Integral de Proyectos APT',ct:2,col:'#3B6D11'},
+  {id:'BADEP',nm:'Búsqueda y Resumen de Oficios Administrativos DEP',ct:2,col:'#712B13'},
+  {id:'BACRC',nm:'Búsqueda y Análisis Documental Procesos CRC',ct:3,col:'#993C1D'},
+  {id:'BAIR',nm:'Búsqueda y Análisis de Informes de Regencia',ct:4,col:'#3C3489'},
+  {id:'BARTH',nm:'Búsqueda y Análisis Resoluciones Tribunales de Honor',ct:3,col:'#533DA0'},
+  {id:'BAOFP',nm:'Búsqueda y Análisis Oficios de Formación Profesional',ct:2,col:'#1A7A3E'},
+  {id:'BAMC',nm:'Búsqueda y Análisis de Minutas de Comisiones',ct:2,col:'#5F5E5A'},
+];
+const epW=document.getElementById('epics-wrap');
+EPICS.forEach(e=>{
+  const c=document.createElement('div');c.className='epic-card';
+  c.style.setProperty('--ec',e.col);
+  c.innerHTML=`<div class="epic-id">${e.id}</div><div class="epic-nm">${e.nm}</div><div class="epic-ct">${e.ct} historia${e.ct>1?'s':''}</div>`;
+  c.onclick=()=>document.getElementById('historias').scrollIntoView({behavior:'smooth'});
+  epW.appendChild(c);
+});
+
+// ── HERO CHAT ANIMATION ───────────────────────────────────────────────────────
+const CONV=[
+  {user:'¿El ingeniero carnet IC-12345 tiene sanciones activas?',ai:'<span class="src">Miembros CFIA</span><br>Ing. <strong>Carlos A. Méndez Rojas</strong> — Carnet IC-12345<br>Condición: <strong>Activo</strong> · Rama: Ingeniería Civil<br>Historial disciplinario: <strong>Sin sanciones ni procesos activos</strong> registrados.'},
+  {user:'Muéstrame sus proyectos en Heredia del 2024',ai:'<span class="src">APC / Tasación</span><br>Se encontraron <strong>3 proyectos</strong> en Heredia para IC-12345 durante 2024:<br>• CFIA-2024-00441 — Residencia San Pablo<br>• CFIA-2024-01872 — Ampliación Heredia Centro<br>• CFIA-2024-03019 — Bodega Los Lagos'},
+  {user:'Del primero, ¿cuándo fue tasado?',ai:'<span class="src">APC · Tasación</span><br><strong>CFIA-2024-00441 — Residencia San Pablo, Heredia</strong><br>Fecha de tasación: <strong>22 de febrero, 2024</strong><br>Estado actual: Sellado con permiso de construcción ✓'},
+];
+let ci=0,chi=0,isUser=true,phase='type',paused=false;
+const body=document.getElementById('hc-body'),tinput=document.getElementById('hc-typing');
+function addMsg(txt,type){
+  const d=document.createElement('div');d.className='hc-msg '+type;
+  d.innerHTML=txt;body.appendChild(d);body.scrollTop=body.scrollHeight;
+}
+function typeChat(){
+  const msg=isUser?CONV[ci].user:CONV[ci].ai;
+  if(phase==='type'){
+    if(chi<msg.length){tinput.innerHTML=msg.slice(0,++chi);setTimeout(typeChat,isUser?55:20);}
+    else{paused=true;setTimeout(()=>{paused=false;phase='show';typeChat();},isUser?600:400);}
+  } else {
+    if(isUser){addMsg(CONV[ci].user,'user');}
+    else{addMsg(CONV[ci].ai,'ai');}
+    tinput.innerHTML='';chi=0;phase='type';
+    if(isUser){isUser=false;setTimeout(typeChat,300);}
+    else{
+      isUser=true;ci=(ci+1)%CONV.length;
+      if(body.children.length>8){body.removeChild(body.firstChild);body.removeChild(body.firstChild);}
+      setTimeout(typeChat,1200);
+    }
+  }
+}
+setTimeout(typeChat,1000);
+
+// ── DEMO ─────────────────────────────────────────────────────────────────────
+const DEMOS=[
+  // 0: Member card
+  {q:'Información del profesional carnet IC-12345',html:`
+<div class="rsb"><div><div class="rs-from">Sistema de Miembros CFIA</div><div class="rs-ts">Consultado hoy — 09:42:15 a.m. · Fuente: Miembros [1]</div></div><span class="rs-tag">CME</span></div>
+<div class="rcard">
+  <h3>👤 Carlos Alberto Méndez Rojas <span class="rbadge bg">Activo</span></h3>
+  <div class="rcard-sub">Expediente de Miembro CFIA — HU-6</div>
+  <div class="rf"><span class="rf-l">Carnet CFIA</span><span class="rf-v">IC-12345</span></div>
+  <div class="rf"><span class="rf-l">Identificación</span><span class="rf-v">1-0823-0451</span></div>
+  <div class="rf"><span class="rf-l">Rama profesional</span><span class="rf-v">Ingeniería Civil</span></div>
+  <div class="rf"><span class="rf-l">Condición actual</span><span class="rf-v"><span class="rbadge bg">Activo</span></span></div>
+  <div class="rf"><span class="rf-l">Fecha de incorporación</span><span class="rf-v">14 de marzo, 2011</span></div>
+  <div class="rf"><span class="rf-l">Grado académico</span><span class="rf-v">Licenciatura — UCR</span></div>
+  <div class="rst">Historial disciplinario y procesos</div>
+  <div style="background:#E5F5EC;border-radius:6px;padding:.6rem 1rem;font-size:.81rem;color:#15693A">✓ Sin sanciones, tribunal de honor instaurado, beneficio de ejecución de sanción ni criterios de oportunidad activos registrados al día de hoy.</div>
+  <div class="ra"><button class="raBtn">📋 Copiar</button><button class="raBtn">⬇ Exportar PDF</button><button class="raBtn">🔗 Ver en Miembros</button></div>
+</div>`},
+  // 1: Project timeline
+  {q:'Línea de tiempo del proyecto CFIA-2024-005832',html:`
+<div class="rsb"><div><div class="rs-from">APC / Sistema de Permisos de Construcción</div><div class="rs-ts">Consultado hoy — 09:44:02 a.m. · Fuente: APC [1]</div></div><span class="rs-tag">CIPC · HU-12</span></div>
+<div class="rcard">
+  <h3>🏗️ Residencia Unifamiliar — Playa Flamingo, Guanacaste</h3>
+  <div class="rcard-sub">Código CFIA-2024-005832 · Propietario: José A. Mora Jiménez · Estado: <span class="rbadge by">En revisión institucional</span></div>
+  <div class="rst">Línea de tiempo — orden descendente (más reciente primero)</div>
+  <div class="hito"><div class="hito-dot" style="background:#C8102E"></div><span class="hito-label">🏛️ Ingreso a revisión institucional</span><span class="hito-date">08 May 2025 · 11:22 a.m.</span></div>
+  <div class="hito"><div class="hito-dot" style="background:#2E5FA3"></div><span class="hito-label">📋 Sellado de planos</span><span class="hito-date">22 Mar 2025 · 09:05 a.m.</span></div>
+  <div class="hito"><div class="hito-dot" style="background:#1A7A3E"></div><span class="hito-label">💰 Tasación completada</span><span class="hito-date">10 Feb 2025 · 14:38 p.m.</span></div>
+  <div class="hito"><div class="hito-dot"></div><span class="hito-label">📥 Ingreso a revisión CFIA</span><span class="hito-date">15 Ene 2025 · 08:50 a.m.</span></div>
+  <div class="ra"><button class="raBtn">📋 Copiar</button><button class="raBtn">⬇ Exportar XLSX</button><button class="raBtn">📄 Ver documentos</button></div>
+</div>`},
+  // 2: Bitácora
+  {q:'Estado y última actividad bitácora 58320',html:`
+<div class="rsb"><div><div class="rs-from">Bitácora Digital CFIA</div><div class="rs-ts">Consultado hoy — 09:48:14 a.m. · Fuente: SBD [1]</div></div><span class="rs-tag">SBD · HU-14</span></div>
+<div class="rcard">
+  <h3>📖 Bitácora N° 58320 <span class="rbadge by">Sin cierre registrado</span></h3>
+  <div class="rcard-sub">Proyecto CFIA-2023-004410 — Bodega industrial, Cartago</div>
+  <div class="rf"><span class="rf-l">Profesional responsable</span><span class="rf-v">Ing. Eléc. Rodrigo Vargas Jiménez — IE-3340</span></div>
+  <div class="rf"><span class="rf-l">Apertura de bitácora</span><span class="rf-v">14 Feb 2024</span></div>
+  <div class="rf"><span class="rf-l">Cierre de bitácora</span><span class="rf-v" style="color:var(--r)">No registrado ⚠</span></div>
+  <div class="rf"><span class="rf-l">Total de anotaciones</span><span class="rf-v">14 anotaciones</span></div>
+  <div class="rf"><span class="rf-l">Última actividad registrada</span><span class="rf-v">10 Abr 2025 — Inspección de avance</span></div>
+  <div style="background:#FFF4DE;border:1px solid #FAD678;border-radius:6px;padding:.75rem 1rem;font-size:.82rem;color:#8A5E00;margin-top:.75rem">⚠️ <strong>38 días</strong> sin nueva anotación. Promedio entre las dos últimas: 31 días.</div>
+  <div class="rst">Archivos adjuntos disponibles</div>
+  <div class="doc-row"><div class="doc-ic">PDF</div><div class="doc-nm">Bitácora-58320-completa.pdf</div><div class="doc-dt">Actualizado 10 Abr</div><button class="doc-dl">⬇ Descargar</button></div>
+  <div class="doc-row"><div class="doc-ic">JPG</div><div class="doc-nm">Foto-sitio-avance-02.jpg</div><div class="doc-dt">10 Abr 2025</div><button class="doc-dl">⬇ Descargar</button></div>
+  <div class="ra"><button class="raBtn">📋 Copiar</button><button class="raBtn">⬇ Descargar todo (ZIP)</button></div>
+</div>`},
+  // 3: APT contract
+  {q:'Estado del contrato APT-2023-0891',html:`
+<div class="rsb"><div><div class="rs-from">Sistema APT — Contratos de Topografía</div><div class="rs-ts">Consultado hoy — 09:46:30 a.m. · Fuente: APT [1]</div></div><span class="rs-tag">CIPT · HU-15</span></div>
+<div class="rcard">
+  <h3>📐 Estudio de suelos — Los Laureles, Heredia</h3>
+  <div class="rcard-sub">Contrato APT-2023-0891</div>
+  <div class="rf"><span class="rf-l">Estado registral actual</span><span class="rf-v"><span class="rbadge bg">Inscrito en Registro Nacional</span></span></div>
+  <div class="rf"><span class="rf-l">Propietario</span><span class="rf-v">Inversiones Laureles S.A. — 3-101-888294</span></div>
+  <div class="rf"><span class="rf-l">Contratante</span><span class="rf-v">Ingeniería y Suelos GAM Ltda.</span></div>
+  <div class="rf"><span class="rf-l">Profesional responsable</span><span class="rf-v">Ing. María F. Solís — IG-8821</span></div>
+  <div class="rf"><span class="rf-l">Ingreso de planos al CFIA</span><span class="rf-v">12 Ago 2023</span></div>
+  <div class="rf"><span class="rf-l">Remisión al Registro Nacional</span><span class="rf-v">04 Oct 2023</span></div>
+  <div class="rst">Datos registrales</div>
+  <div class="rf"><span class="rf-l">Protocolo</span><span class="rf-v">Notaria Víquez · Protocolo 14, Folio 22</span></div>
+  <div class="rf"><span class="rf-l">Finca catastral afectada</span><span class="rf-v">N° 154-89002-000 · Plano SJ-0882341-2021</span></div>
+  <div class="ra"><button class="raBtn">📋 Copiar</button><button class="raBtn">⬇ Exportar PDF</button></div>
+</div>`},
+  // 4: BADEP AI summary
+  {q:'Resumen del oficio DEP-OF-2024-0892 sobre honorarios e IVA',html:`
+<div class="rsb"><div><div class="rs-from">Workspace — Oficios administrativos DEP</div><div class="rs-ts">Consultado hoy — 09:50:08 a.m. · Fuente: BADEP [1][2]</div></div><span class="rs-tag">BADEP · HU-18</span></div>
+<div class="rcard">
+  <h3>📄 DEP-OF-2024-0892 — Criterio sobre IVA en honorarios profesionales</h3>
+  <div class="rcard-sub">Generado por IA — Resumen ejecutivo estructurado</div>
+  <div class="ai-box">
+    <strong>Síntesis del contexto [1]:</strong> El oficio responde a consulta sobre la base imponible aplicable al Impuesto al Valor Agregado en servicios de ingeniería y arquitectura facturados por profesionales colegiados ante el CFIA.<br><br>
+    <strong>Puntos clave [1][2]:</strong> (1) La tarifa general del 13% aplica sobre el total de los honorarios profesionales. (2) Los servicios de consultoría técnica prestados directamente por personas físicas aplican el mismo tratamiento que las personas jurídicas. (3) No procede deducción de gastos de traslado de la base imponible salvo que se facturen por separado.<br><br>
+    <strong>Normativa citada [2]:</strong> Ley del Impuesto al Valor Agregado N° 9635, Art. 1 y 4 · Directriz DGT-R-010-2019.<br><br>
+    <strong>Resolución final [1]:</strong> La DEP confirma que los honorarios de los colegiados están sujetos al 13% de IVA sin excepción por categoría de servicio técnico.
+  </div>
+  <div class="ra"><button class="raBtn">📋 Copiar resumen</button><button class="raBtn">📂 Abrir documento fuente</button><button class="raBtn">⬇ Exportar DOCX</button></div>
+</div>`},
+  // 5: BAIR resumen
+  {q:'Resumen del informe IR-CAV-2024-0334',html:`
+<div class="rsb"><div><div class="rs-from">Workspace — Informes de Regencia CAV</div><div class="rs-ts">Consultado hoy — 09:52:41 a.m. · Fuente: BAIR [1][2]</div></div><span class="rs-tag">BAIR · HU-24</span></div>
+<div class="rcard">
+  <h3>⚠️ IR-CAV-2024-0334 — Residencia Santa Ana <span class="rbadge br">Presunción b</span></h3>
+  <div class="rcard-sub">Resumen ejecutivo generado por IA</div>
+  <div class="ai-box">
+    <strong>Contexto de la inspección [1]:</strong> Visita de campo realizada el 14 de enero de 2024 a obra de construcción residencial en Urb. La Colina, Santa Ana, San José. Solicitado por denuncia de vecinos.<br><br>
+    <strong>Presunciones y faltas detectadas [1][2]:</strong><br>
+    → <strong>Presunción b:</strong> Obra ejecutada sin permiso de construcción municipal vigente al momento de la inspección.<br>
+    → <strong>Presunción a:</strong> Avance del 60% de obra registrado sin contrato formal ante el CFIA.<br><br>
+    <strong>Recomendaciones técnicas [2]:</strong> El analista CAV recomienda la <strong>instauración de proceso disciplinario</strong> ante el Tribunal de Honor por las dos presunciones confirmadas. Se adjunta evidencia fotográfica y acta notarial.
+  </div>
+  <div class="ra"><button class="raBtn">📋 Copiar</button><button class="raBtn">📂 Abrir informe completo</button><button class="raBtn">⬇ Exportar</button></div>
+</div>`},
+  // 6: Disambiguation
+  {q:'Carlos Alvarado CFIA',html:`
+<div class="rsb"><div><div class="rs-from">Motor de Desambiguación — EBR</div><div class="rs-ts">HU-34 · Desambiguación interactiva de entidades</div></div><span class="rs-tag">EBR</span></div>
+<div class="dis-box">
+  <strong>Encontré varias referencias para "Carlos Alvarado" en el ecosistema CFIA.</strong><br>Para generar una respuesta precisa, ¿cuál de las siguientes referencias le interesa consultar?
+  <div class="dis-opts">
+    <button class="dis-opt"><div class="dis-opt-id">a</div>Expediente del <strong>Profesional Colegiado</strong> — Carnet IC-4421 · Ing. Civil</button>
+    <button class="dis-opt"><div class="dis-opt-id">b</div>Proyectos donde es <strong>Propietario</strong> — 3 proyectos en APC/APT</button>
+    <button class="dis-opt"><div class="dis-opt-id">c</div>Procesos del <strong>Centro de Resolución de Conflictos</strong> donde es parte — 1 caso activo</button>
+  </div>
+</div>
+<div class="ai-box" style="margin-top:.75rem;background:#F0F4FB;border-color:#C2D4F0;color:#1A3A6B;font-size:.79rem">
+  💡 Esta pantalla de desambiguación es una capacidad definida en la HU-34. El sistema suspende la generación de respuesta hasta que el usuario selecciona la categoría correcta — evitando resultados contaminados con datos de distintos contextos.
+</div>`},
+  // 7: Multi-turn
+  {q:'Proyectos del propietario Juan Pérez → solo en Cartago',html:`
+<div class="rsb"><div><div class="rs-from">Motor multi-turno — EBR + APC</div><div class="rs-ts">HU-33 · Búsqueda conversacional con refinamiento contextual</div></div><span class="rs-tag">EBR · CIPC</span></div>
+<div class="rcard" style="margin-bottom:.75rem">
+  <div style="font-size:.75rem;color:var(--t3);margin-bottom:.6rem">TURNO 1 — Consulta original</div>
+  <div style="font-size:.83rem;font-style:italic;color:var(--t2);margin-bottom:.5rem">"Busca proyectos del propietario Juan Pérez"</div>
+  <div style="font-size:.82rem;color:var(--nd)">Se encontraron <strong>8 proyectos</strong> asociados a Juan Pérez (cédula 2-0441-1290): San José (3), Heredia (2), Cartago (2), Alajuela (1).</div>
+</div>
+<div class="rcard">
+  <div style="font-size:.75rem;color:var(--nm);margin-bottom:.6rem">TURNO 2 — Refinamiento contextual <span class="rbadge bg" style="margin-left:.5rem">Contexto aplicado ✓</span></div>
+  <div style="font-size:.83rem;font-style:italic;color:var(--t2);margin-bottom:.5rem">"Muestra solo los que están en Cartago"</div>
+  <div style="font-size:.8rem;color:var(--t3);margin-bottom:.75rem">El motor entiende que "los" se refiere a los proyectos de Juan Pérez del turno anterior y aplica el filtro geográfico sobre ese subconjunto.</div>
+  <div class="hito"><div class="hito-dot" style="background:var(--nm)"></div><span class="hito-label">CFIA-2023-00881 — Bodega San Nicolás, Cartago</span><span class="hito-date">Estado: Permiso emitido</span></div>
+  <div class="hito"><div class="hito-dot" style="background:var(--nm)"></div><span class="hito-label">CFIA-2024-01442 — Ampliación planta, El Guarco</span><span class="hito-date">Estado: En revisión CFIA</span></div>
+  <div class="ra"><button class="raBtn">🔄 Nueva búsqueda</button><button class="raBtn">📋 Copiar</button><button class="raBtn">⬇ Exportar</button></div>
+</div>`},
+];
+
+function runDemo(idx){
+  document.querySelectorAll('.dq').forEach((b,i)=>b.classList.toggle('active',i===idx));
+  document.getElementById('dp-txt').textContent=DEMOS[idx].q;
+  document.getElementById('dp-txt').style.color='var(--t)';
+  document.getElementById('dp-body').innerHTML=DEMOS[idx].html;
+}
+
+// ── STORIES ───────────────────────────────────────────────────────────────────
+const GROUPS=JSON.parse("[{\"id\": \"ebr\", \"tab\": \"EBR \u2014 Motor IA\", \"lbl\": \"Experiencia de B\u00fasqueda y Recuperaci\u00f3n Inteligente\", \"desc\": \"Capacidades del motor: b\u00fasqueda sem\u00e1ntica, respuesta confiable con fuente, acciones sobre resultados, multi-turno conversacional, desambiguaci\u00f3n interactiva y an\u00e1lisis de documentos locales.\", \"stories\": [{\"n\": 1, \"ep\": \"EBR\", \"ti\": \"B\u00fasqueda h\u00edbrida con intenci\u00f3n sem\u00e1ntica y entidades estructuradas\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Realizar b\u00fasquedas combinando lenguaje natural de uso cotidiano con identificadores y datos t\u00e9cnicos espec\u00edficos.\", \"p\": \"Localizar de forma consolidada informaci\u00f3n relevante dispersa y acceder r\u00e1pidamente a los registros correctos sin conocer la estructura exacta de las bases de datos.\", \"crit\": [\"El motor de IA debe interpretar la intenci\u00f3n sem\u00e1ntica de la consulta escrita en lenguaje natural, reconociendo sin\u00f3nimos y conceptos relacionados con el ejercicio profesional.\", \"El buscador debe extraer e identificar de forma autom\u00e1tica entidades estructuradas embebidas en la consulta. El MVP debe soportar de forma obligatoria las siguientes entidades del ecosistema CFIA:\\n\\nIdentificaciones: C\u00e9dula f\u00edsica, c\u00e9dula jur\u00eddica, pasaporte, DIMEX, NIT\u00c9 o carnet de colegiado CFIA.\\n\\nNombres: Profesionales, propietarios de proyectos, contratantes, solicitantes, solicitados, demandantes y demandados.\\n\\nC\u00f3digos de Sistemas: C\u00f3digo de proyecto CFIA, n\u00famero de contrato APT, n\u00famero de bit\u00e1cora digital.\\n\\nMetadatos de Contexto: Nombres de servicios, asuntos t\u00e9cnicos, tipos de procesos/solicitudes y datos temporales (mes, a\u00f1o, rangos de fechas).\", \"El sistema debe permitir la combinaci\u00f3n libre de m\u00faltiples filtros o entidades dentro de una misma consulta conversacional (ej. \\\"Informes de regencia sobre obras sin tr\u00e1mite en Heredia durante el 2025\\\").\"]}, {\"n\": 2, \"ep\": \"EBR\", \"ti\": \"Respuesta inteligente, clara y con trazabilidad de origen\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Recibir una respuesta sintetizada por IA que incluya el contexto suficiente y la identificaci\u00f3n clara de las fuentes de procedencia.\", \"p\": \"Reducir el margen de error o malentendidos al procesar o comunicar datos cr\u00edticos a usuarios internos o externos del CFIA.\", \"crit\": [\"La respuesta generada por el motor debe ser clara, fluida y orientada a resolver directamente la tarea o consulta planteada.\", \"El sistema debe listar expl\u00edcitamente de qu\u00e9 bases de datos o repositorios proviene cada dato de la respuesta mediante etiquetas visuales (\\\"Miembros\\\", \\\"APC\\\", \\\"APT\\\", \\\"Tasaci\u00f3n\\\", \\\"Bit\u00e1cora Digital\\\" o \\\"Workspace\\\").\", \"Cuando la consulta arroje m\u00faltiples resultados coincidentes, el buscador debe ordenarlos estrictamente por un \u00edndice scoring de relevancia conceptual con respecto a la pregunta del usuario.\", \"Si la informaci\u00f3n indexada no es concluyente o presenta contradicciones, la IA debe abstenerse de generar afirmaciones ambiguas y debe alertar expl\u00edcitamente al usuario sobre la limitaci\u00f3n encontrada.\"]}, {\"n\": 3, \"ep\": \"EBR\", \"ti\": \"Acciones operativas sobre los resultados de b\u00fasqueda\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Copiar extractos de las respuestas, exportar la informaci\u00f3n recuperada o redirigirme al sistema transaccional de origen con un solo clic.\", \"p\": \"Reutilizar de manera \u00e1gil los datos en otros canales institucionales o gestiones diarias sin incurrir en transcripciones manuales propensas a errores.\", \"crit\": [\"La interfaz del buscador debe proveer un control interactivo (\\\"Copiar al portapapeles\\\") para la respuesta consolidada o fragmentos espec\u00edficos de la misma.\", \"El sistema debe permitir exportar los resultados tabulares o res\u00famenes generados directamente a formatos est\u00e1ndar descargables: PDF, DOCX y XLSX.\", \"Cada resultado proveniente de un sistema transaccional web activo debe incorporar un hiperv\u00ednculo directo para abrir el registro completo en dicho sistema de origen.\", \"Se except\u00faan de la redirecci\u00f3n autom\u00e1tica los sistemas de almacenamiento local, legados o aquellos que carezcan de APIs o interfaces de interoperabilidad web habilitadas.\", \"Las opciones de copia y exportaci\u00f3n deben regirse estrictamente por las restricciones de seguridad del perfil del usuario.\"]}, {\"n\": 33, \"ep\": \"EBR\", \"ti\": \"B\u00fasqueda conversacional continua y refinamiento contextual (Multi-turno)\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Formular preguntas consecutivas de seguimiento manteniendo el contexto y la memoria de las respuestas anteriores en la misma sesi\u00f3n de chat.\", \"p\": \"Refinar de forma progresiva y natural los resultados de b\u00fasqueda sin necesidad de digitar nuevamente todos los filtros e identificadores desde el principio.\", \"crit\": [\"El sistema debe mantener una ventana de contexto de la conversaci\u00f3n actual (memoria de la sesi\u00f3n).\", \"Si el usuario ingresa una frase de refinamiento (ej. Paso 1: \\\"Busca proyectos del propietario Juan P\u00e9rez\\\", Paso 2: \\\"Muestra solo los que est\u00e1n en Cartago\\\"), el motor de IA debe comprender que \\\"los\\\" se refiere a los proyectos de Juan P\u00e9rez del paso anterior y aplicar el filtro geogr\u00e1fico sobre ese subconjunto de datos.\", \"La interfaz debe permitir limpiar el contexto de la sesi\u00f3n mediante un bot\u00f3n de \\\"Nueva B\u00fasqueda\\\" para reiniciar la memoria del modelo.\"]}, {\"n\": 34, \"ep\": \"EBR\", \"ti\": \"Desambiguaci\u00f3n interactiva de entidades y t\u00e9rminos duplicados\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Que el sistema me solicite aclaraciones o me presente opciones cuando una consulta en lenguaje natural contenga t\u00e9rminos ambiguos aplicables a m\u00faltiples campos o categor\u00edas de datos.\", \"p\": \"Evitar la contaminaci\u00f3n de la respuesta con resultados irrelevantes debido a coincidencias de nombres o c\u00f3digos id\u00e9nticos en m\u00f3dulos distintos.\", \"crit\": [\"Si un usuario introduce un nombre propio (ej. \\\"Carlos Alvarado\\\") que en el ecosistema de datos coincide simult\u00e1neamente con un Ingeniero Colegiado, un Propietario de un proyecto en APC y un Demandante en un proceso del CRC, la IA no debe mezclar los datos en una sola respuesta confusa.\", \"El sistema debe suspender la generaci\u00f3n de la respuesta final y presentar un men\u00fa interactivo de desambiguaci\u00f3n consultando al usuario: \u201cEncontr\u00e9 varias referencias para Carlos Alvarado. \u00bfDesea ver: a) El expediente del Profesional Colegiado, b) Proyectos donde es Propietario, o c) Procesos del Centro de Resoluci\u00f3n de Conflictos donde es parte?\u201d.\", \"Una vez que el usuario selecciona la opci\u00f3n, el motor contin\u00faa con el flujo de recuperaci\u00f3n correspondiente.\"]}, {\"n\": 37, \"ep\": \"EBR\", \"ti\": \"Procesamiento y an\u00e1lisis de documentos locales\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Cargar de manera temporal un documento nuevo (PDF, DOCX, XLSX) desde mi computadora local directamente en la interfaz del buscador y formularle preguntas en lenguaje natural cruzando los datos del archivo con el conocimiento empresarial del CFIA.\", \"p\": \"Agilizar la validaci\u00f3n de borradores de oficios, nuevas denuncias impresas o dict\u00e1menes externos antes de proceder con su registro oficial en los sistemas transaccionales.\", \"crit\": [\"La interfaz de b\u00fasqueda debe incluir un \u00e1rea interactiva para arrastrar y soltar archivos locales de forma temporal.\", \"El sistema debe procesar el archivo mediante t\u00e9cnicas de extracci\u00f3n de texto y cargarlo en una memoria vectorial ef\u00edmera asociada exclusivamente a la sesi\u00f3n del usuario.\", \"El usuario debe poder formular consultas que involucren al documento cargado y a los datos institucionales del CFIA (ej. \\\"Basado en este borrador de denuncia que acabo de subir, \u00bfel profesional mencionado registra sanciones previas en el expediente de miembros del CFIA?\\\").\", \"Al cerrar la sesi\u00f3n de chat o limpiar el historial, el archivo local cargado y sus vectores temporales deben ser borrados de manera definitiva del servidor por razones de seguridad de datos.\"]}]}, {\"id\": \"ssg\", \"tab\": \"SSG + TAC \u2014 Gobernanza\", \"lbl\": \"Seguridad, Segmentaci\u00f3n, Auditor\u00eda y Cumplimiento\", \"desc\": \"Control de acceso por rol, recorte de seguridad din\u00e1mico, zero-alucinaci\u00f3n con RAG, panel de monitoreo de fuentes, matriz de permisos y auditor\u00eda inmutable.\", \"stories\": [{\"n\": 4, \"ep\": \"SSG\", \"ti\": \"Segmentaci\u00f3n visual y control de acceso por perfil de usuario\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Visualizar los resultados de b\u00fasqueda parametrizados y filtrados de acuerdo con mi rol institucional y mis permisos asignados.\", \"p\": \"Garantizar el cumplimiento estricto de las pol\u00edticas internas de confidencialidad del CFIA y la Ley de Protecci\u00f3n de Datos de Car\u00e1cter Personal.\", \"crit\": [\"El backend del buscador debe validar el token de usuario antes de renderizar cualquier respuesta, aplicando un filtrado a nivel de fila y campo seg\u00fan el perfil.\", \"Un mismo t\u00e9rmino de b\u00fasqueda ingresado por dos usuarios con roles distintos debe retornar niveles de profundidad diferenciados de acuerdo con sus privilegios.\", \"En caso de que un fragmento de la respuesta contenga datos restringidos para el perfil, el sistema debe omitir dichos datos y mostrar una etiqueta gen\u00e9rica de confidencialidad sin exponer la informaci\u00f3n sensible.\", \"El mapeo de roles, perfiles y reglas de restricci\u00f3n de visualizaci\u00f3n debe ser configurable exclusivamente por el perfil de Administraci\u00f3n del Buscador a trav\u00e9s de un m\u00f3dulo de gobernanza.\"]}, {\"n\": 5, \"ep\": \"TAC\", \"ti\": \"Trazabilidad, bit\u00e1cora e inmutabilidad de la auditor\u00eda\", \"us\": \"Administraci\u00f3n del Buscador\", \"q\": \"Registrar de forma automatizada e inalterable cada evento de consulta, visualizaci\u00f3n y descarga realizado en la plataforma.\", \"p\": \"Disponer de un rastro de auditor\u00eda completo que asegure el control operativo, la detecci\u00f3n de anomal\u00edas y el cumplimiento normativo.\", \"crit\": [\"Cada transacci\u00f3n en el buscador debe escribir en una base de datos log los siguientes campos m\u00ednimos: Identificador \u00fanico del usuario, fecha y hora exacta (timestamp), consulta textual ingresada, m\u00f3dulos/fuentes de datos consultadas y tipo de acci\u00f3n efectuada.\", \"Eventos cr\u00edticos como la descarga de planos, expedientes de miembros, bit\u00e1coras o documentos confidenciales de procesos del CRC deben generar un registro de auditor\u00eda reforzado con el ID de archivo descargado.\", \"La bit\u00e1cora de auditor\u00eda ser\u00e1 accesible \u00fanicamente para lectura por perfiles de nivel administrador o de control interno autorizados.\", \"Los registros de la bit\u00e1cora de auditor\u00eda bajo ninguna circunstancia podr\u00e1n ser modificados, editados o eliminados por usuarios operativos o administradores del sistema (propiedad de inmutabilidad).\"]}, {\"n\": 35, \"ep\": \"SSG\", \"ti\": \"Mitigaci\u00f3n de alucinaciones mediante generaci\u00f3n respaldada en conocimiento (RAG con enlaces estrictos)\", \"us\": \"Administraci\u00f3n del Buscador\", \"q\": \"Restringir el comportamiento del motor de IA para que genere respuestas fundamentadas \u00fanica y exclusivamente en el contexto de los datos indexados de las bases de datos y archivos del CFIA.\", \"p\": \"Mitigar por completo el riesgo de alucinaci\u00f3n de datos, invenci\u00f3n de criterios legales o exposici\u00f3n de conocimiento externo del modelo que carezca de validez institucional.\", \"crit\": [\"El prompt del sistema y la configuraci\u00f3n del LLM deben forzar un comportamiento de \\\"Cero Alucinaci\u00f3n\\\".\", \"Si la consulta del usuario no encuentra ning\u00fan respaldo actual en las bases de datos transaccionales ni en los documentos analizados, la IA bajo ninguna circunstancia debe inventar o deducir una respuesta; debe responder taxativamente: \\\"Lo lamento, no logr\u00e9 localizar informaci\u00f3n en las fuentes oficiales del CFIA para responder a su consulta.\\\"\", \"Cada afirmaci\u00f3n o p\u00e1rrafo dentro de los res\u00famenes de oficios o expedientes debe estar acompa\u00f1ado de una cita o anclaje num\u00e9rico hipervinculado que apunte al p\u00e1rrafo o celda exacta del documento o registro del cual se extrajo la informaci\u00f3n.\", \"Las respuestas deben escribirse en la forma de tratamiento \\\"Ustedeo\\\", con un tono claro, estructurado y en lenguaje formal orientado al servicio.\"]}, {\"n\": 36, \"ep\": \"TAC\", \"ti\": \"Mitigaci\u00f3n de alucinaciones mediante generaci\u00f3n respaldada en conocimiento (RAG con enlaces estrictos)\", \"us\": \"Administraci\u00f3n del Buscador\", \"q\": \"Visualizar un panel t\u00e9cnico con el estado, conectividad, \u00faltima fecha de indexaci\u00f3n y tasas de sincronizaci\u00f3n de las bases de datos del CFIA y las carpetas de archivos de los usuarios.\", \"p\": \"Garantizar la frescura y actualizaci\u00f3n de los datos consultados por la IA y detectar de forma preventiva interrupciones en la canalizaci\u00f3n de la informaci\u00f3n.\", \"crit\": [\"El sistema debe proveer una pantalla exclusiva de administraci\u00f3n que muestre el listado de fuentes conectadas (APC, APT, CRC, Tribunales de Honor, Workspace del usuario, etc.).\", \"Cada fuente debe reflejar un indicador visual de estado (\\\"En l\u00ednea / Conectado\\\", \\\"Desconectado / Error de red\\\", \\\"Indexando en progreso\\\").\", \"Debe mostrar el timestamp del \u00faltimo registro procesado por fuente y el volumen total de documentos o filas vectorizadas en la base de datos de conocimiento de la IA.\", \"Si una sincronizaci\u00f3n falla o una base de datos transaccional no responde durante una consulta de usuario, el buscador debe informar en la pantalla de chat de manera amigable que los resultados de esa fuente en espec\u00edfico no est\u00e1n disponibles moment\u00e1neamente por mantenimiento, en lugar de colapsar la aplicaci\u00f3n completa.\"]}, {\"n\": 38, \"ep\": \"SSG\", \"ti\": \"Definici\u00f3n de Roles Internos y Matriz de Permisos del Buscador\", \"us\": \"Administraci\u00f3n del Buscador\", \"q\": \"Configurar una matriz de roles institucionales internos dentro de la plataforma de b\u00fasqueda.\", \"p\": \"Segmentar el acceso a las fuentes de datos relacionales (APC, APT, CRC, Tribunales de Honor) de acuerdo con las funciones y competencias de cada perfil de usuario.\", \"crit\": [\"El sistema debe proveer una interfaz exclusiva para el Administrador que permita mapear identidades de usuarios a roles espec\u00edficos del negocio.\", \"Se deben soportar de forma nativa los siguientes roles base identificados por el negocio:\\n\\nAdministrador del Buscador (Acceso total, auditor\u00eda y m\u00e9tricas).\\n\\nFuncionario DEP - Asistencia Administrativa (Acceso a Oficios DEP, proyectos APC/APT).\\n\\nFuncionario DEP - CRC (Acceso prioritario a casos del Centro de Resoluci\u00f3n de Conflictos, proyectos APC/APT).\\n\\nFuncionario DEP - CAV / Regencia (Acceso a Informes de Regencia, proyectos APC/APT).\\n\\nFuncionario DEP - Tribunales de Honor (Acceso a resoluciones disciplinarias, proyectos APC/APT).\", \"Si un usuario con el rol de Asistencia Administrativa intenta realizar una consulta sem\u00e1ntica que invoque datos de Tribunales de Honor, el backend debe rechazar la consulta a nivel de API antes de que llegue al modelo de IA, retornando un mensaje de restricci\u00f3n de perfil.\", \"La matriz de permisos debe permitir configurar accesos de lectura por tabla y, de ser necesario, por columnas espec\u00edficas (ej. ocultar montos econ\u00f3micos a roles no financieros).\", \"El acceso al buscador debe requerir obligatoriamente el inicio de sesi\u00f3n con el SSO del CFIA y heredar los mismos permisos de acceso que poseen en cada uno de los sistemas del CFIA.\"]}, {\"n\": 39, \"ep\": \"SSG\", \"ti\": \"Respuestas Asistidas por IA con Recorte de Seguridad Din\u00e1mico\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Que las respuestas consolidadas y los res\u00famenes generados por la IA combinen solo los datos permitidos para mi rol y mis archivos autorizados de Workspace.\", \"p\": \"Operar con la confianza de que las s\u00edntesis de la IA cumplen estrictamente con las normativas de confidencialidad institucional y la Ley de Protecci\u00f3n de Datos Personales.\", \"crit\": [\"Si una consulta en lenguaje natural abarca m\u00faltiples fuentes (ej. \\\"Mu\u00e9streme el estado del miembro X y sus archivos de WorkSpace\\\"), y el usuario tiene acceso al estado del miembro pero no a la carpeta de archivos, la IA debe redactar la respuesta mostrando los datos de la base de datos e indicando expl\u00edcitamente: \\\"Informaci\u00f3n de archivos restringida por pol\u00edticas de acceso\\\".\", \"El sistema de almacenamiento en cach\u00e9 del buscador (cach\u00e9 de prompts o respuestas) debe estar indexado por el ID \u00fanico del usuario y su rol. Ninguna respuesta generada para un usuario con privilegios altos puede ser mostrada como sugerencia o autocompletado a un usuario con un rol inferior.\", \"Si tras aplicar los filtros de rol y los permisos de Workspace la consulta se queda sin fuentes autorizadas, el sistema debe desplegar el mensaje est\u00e1ndar: \\\"No se encontraron resultados coincidentes bajo sus credenciales de acceso actuales.\\\"\", \"Si un archivo PDF est\u00e1 almacenado en una carpeta compartida a la que el usuario no tiene permiso de \\\"Lector\\\" o \\\"Editor\\\", el buscador debe excluir dicho documento por completo del proceso de recuperaci\u00f3n sem\u00e1ntica. El documento no se enviar\u00e1 como contexto al LLM, impidiendo que la IA genere respuestas o res\u00famenes basados en \u00e9l.\"]}]}, {\"id\": \"cme\", \"tab\": \"CME + CFP \u2014 Miembros\", \"lbl\": \"Consulta de Miembros, Expedientes y Facturaci\u00f3n\", \"desc\": \"Consulta unificada del expediente profesional, condici\u00f3n hist\u00f3rica, descarga segura de documentos y facturaci\u00f3n.\", \"stories\": [{\"n\": 6, \"ep\": \"CME\", \"ti\": \"Consulta unificada y consolidada del expediente de miembros\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Obtener en una sola tarjeta visual consolidada la informaci\u00f3n principal, acad\u00e9mica y disciplinaria de un profesional o empresa registrada\", \"p\": \"Agilizar las verificaciones preliminares y responder de manera oportuna a consultas externas sin tener que abrir m\u00faltiples pantallas transaccionales.\", \"crit\": [\"El sistema debe resolver la b\u00fasqueda unificada ingresando cualquiera de los siguientes par\u00e1metros: n\u00famero de c\u00e9dula f\u00edsica, n\u00famero de c\u00e9dula jur\u00eddica, carnet CFIA, nombre del profesional o raz\u00f3n social de la empresa.\", \"La respuesta estructurada debe organizar los datos en las siguientes secciones visuales claras:\\n\\nDatos Generales: Nombre completo, n\u00famero de identificaci\u00f3n y carnet CFIA.\\n\\nEstado de Membres\u00eda: Condici\u00f3n actual (Miembro, Ausente, Asociado, y todas las dem\u00e1s), rama profesional, fecha de incorporaci\u00f3n y registro de gestiones hist\u00f3ricas (fechas de retiro voluntario o reincorporaci\u00f3n) junto a autorizaciones especiales (ej. Fiscalizaci\u00f3n de Inversiones).\\n\\nHistorial Acad\u00e9mico: Grado acad\u00e9mico m\u00e1ximo registrado y universidad emisora.\\n\\nHistorial Disciplinario y Procesos: Detalle de sanciones vigentes o hist\u00f3ricas, procesos abiertos en Tribunales de Honor, registro de beneficios de ejecuci\u00f3n de la sanci\u00f3n, o alertas de criterios de oportunidad.\", \"Si el miembro consultado no registra datos en las subsecciones de gestiones de membres\u00eda o de sanciones, el sistema debe mostrar expl\u00edcitamente el texto: \\\"Sin resultados\\\".\", \"Si el par\u00e1metro de b\u00fasqueda no coincide con ninguna persona o empresa en las bases de datos del CFIA, el sistema debe desplegar el siguiente mensaje est\u00e1ndar: \u201cNo se encontraron resultados para los criterios ingresados. Verifique la informaci\u00f3n o intente con otros par\u00e1metros de b\u00fasqueda.\u201d\"]}, {\"n\": 7, \"ep\": \"CME\", \"ti\": \"Consulta hist\u00f3rica de condici\u00f3n de miembros por l\u00ednea de tiempo\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Consultar el estado registral y la condici\u00f3n de habilitaci\u00f3n de un profesional en una fecha o per\u00edodo hist\u00f3rico determinado.\", \"p\": \"Validar la vigencia y legalidad del ejercicio profesional de un miembro durante la fecha exacta en que ejecut\u00f3 un acto t\u00e9cnico bajo investigaci\u00f3n.\", \"crit\": [\"La b\u00fasqueda hist\u00f3rica debe admitir los identificadores de la Historia de usuario 1 en combinaci\u00f3n con un par\u00e1metro temporal en lenguaje natural o estructurado (un mes espec\u00edfico, un a\u00f1o o un rango de fechas delimitado).\", \"El buscador debe interrogar las tablas hist\u00f3ricas y retornar el estado exacto en que se encontraba el miembro en el per\u00edodo indicado.\", \"La interfaz gr\u00e1fica debe diferenciar visualmente de forma inequ\u00edvoca el bloque de \\\"Condici\u00f3n Actual\\\" del bloque de \\\"Condici\u00f3n Hist\u00f3rica en el Periodo Consultado\\\" utilizando etiquetas de color contrastantes.\", \"En caso de que las tablas de auditor\u00eda hist\u00f3rica no contengan registros para el rango de fechas solicitado, el sistema debe indicarlo con un mensaje descriptivo.\"]}, {\"n\": 8, \"ep\": \"CME\", \"ti\": \"Visualizaci\u00f3n y descarga segura de documentos del expediente profesional\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Listar, visualizar y descargar los documentos de respaldo (acuerdos, resoluciones, notificaciones) asociados al expediente f\u00edsico/digital de un miembro.\", \"p\": \"Examinar la evidencia documental necesaria para la fundamentaci\u00f3n jur\u00eddica o t\u00e9cnica de los casos a mi cargo.\", \"crit\": [\"El sistema debe escanear e indexar los repositorios de archivos vinculados al expediente del miembro y mostrar una lista organizada con el nombre del documento, tipo de archivo y fecha de carga.\", \"El sistema debe inyectar alertas visuales prioritarias en la cabecera del expediente si el profesional registra de forma activa: un Tribunal de Honor instaurado, un beneficio de ejecuci\u00f3n de sanci\u00f3n, notificaciones de criterios de oportunidad o recursos de apelaci\u00f3n que suspendan los efectos jur\u00eddicos de una sanci\u00f3n.\", \"En cumplimiento con la gobernanza de accesos, si un documento dentro del expediente cuenta con clasificaci\u00f3n confidencial y el rol del usuario no tiene permisos, el archivo debe mostrarse bloqueado con una leyenda explicativa, impidiendo su previsualizaci\u00f3n o descarga.\"]}, {\"n\": 9, \"ep\": \"CFP\", \"ti\": \"Consulta integrada de estados de facturaci\u00f3n y pagos de miembros\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Consultar de forma unificada la informaci\u00f3n financiera y contable b\u00e1sica de un profesional o empresa colegiada.\", \"p\": \"Evacuar consultas de car\u00e1cter administrativo de manera inmediata sin requerir acceso directo a sistemas CFIA, como Facturaci\u00f3n, Miembros, ni depender de personal del \u00e1rea contable.\", \"crit\": [\"Al consultar un miembro, el sistema debe extraer en tiempo real e incluir en la respuesta: el m\u00e9todo de pago predeterminado, la periodicidad de cobro de sus cuotas, el balance de saldos pendientes y el detalle de arreglos de pago vigentes si los hubiera.\"]}]}, {\"id\": \"cipc\", \"tab\": \"CIPC + RDD \u2014 Proyectos APC\", \"lbl\": \"Proyectos APC/Tasaci\u00f3n y Documentos\", \"desc\": \"Localizaci\u00f3n, responsables, l\u00ednea de tiempo de hitos y descarga unificada de documentos t\u00e9cnicos y legales.\", \"stories\": [{\"n\": 10, \"ep\": \"CIPC\", \"ti\": \"Localizaci\u00f3n unificada de proyectos por par\u00e1metros estructurados\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Localizar expedientes de proyectos de consultor\u00eda u obra mediante identificadores t\u00e9cnicos estructurados.\", \"p\": \"Acceder de forma centralizada al expediente t\u00e9cnico de la obra y revisar sus propiedades generales.\", \"crit\": [\"El buscador debe procesar consultas indexadas por los siguientes campos: c\u00f3digo de proyecto CFIA, n\u00famero de plano de catastro, nombre o identificaci\u00f3n de la persona propietaria, o bien por carnet o identificaci\u00f3n de los profesionales responsables.\", \"Para el MVP, el motor de b\u00fasqueda debe filtrar los resultados para incluir \u00fanicamente aquellos proyectos cuyo estado sea igual o superior a \u201cTasado\u201d (es decir, que ya cuenten con un c\u00f3digo de proyecto oficial asignado por el CFIA).\", \"Si el criterio de b\u00fasqueda devuelve m\u00faltiples proyectos (ej. un propietario con varias obras), el sistema debe desplegar una lista resumida con el c\u00f3digo CFIA, ubicaci\u00f3n y tipo de obra para que el usuario seleccione la correcta.\", \"Si no se encuentran coincidencias para el criterio consultado, el sistema debe informar la ausencia de registros y sugerir din\u00e1micamente probar con un par\u00e1metro alternativo.\"]}, {\"n\": 11, \"ep\": \"CIPC\", \"ti\": \"Consulta detallada de profesionales y empresas responsables del proyecto\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Visualizar la n\u00f3mina completa de profesionales y empresas vinculadas a un proyecto y la naturaleza de sus responsabilidades.\", \"p\": \"Identificar con precisi\u00f3n a los actores formales de la obra durante procesos de auditor\u00eda, denuncias o inspecciones de campo.\", \"crit\": [\"A partir de un proyecto localizado, el buscador debe desglosar para cada responsable: nombre completo, n\u00famero de identificaci\u00f3n, carnet CFIA, rama de la ingenier\u00eda o arquitectura, tipo de servicio contratado (ej. Dise\u00f1o, Direcci\u00f3n, Inspecci\u00f3n) y empresa constructora/consultora asociada si aplica.\", \"El usuario debe poder realizar consultas espec\u00edficas por servicio (ej. \\\"\u00bfQui\u00e9n es el inspector el\u00e9ctrico del proyecto X?\\\") y la IA debe extraer directamente al profesional correspondiente.\", \"En caso de existir cambios de responsabilidad, sustituciones de profesionales o renuncias en un mismo tipo de servicio, el sistema debe listar cronol\u00f3gicamente a los participantes e identificar de forma clara su estado de participaci\u00f3n actual.\"]}, {\"n\": 12, \"ep\": \"CIPC\", \"ti\": \"L\u00ednea de tiempo cronol\u00f3gica de hitos y transacciones del proyecto\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Consultar la secuencia cronol\u00f3gica de hitos, movimientos registrales y tr\u00e1mites por los que ha pasado un proyecto.\", \"p\": \"Analizar la trazabilidad del ciclo de vida del proyecto y detectar retrasos o anomal\u00edas en la cadena de tr\u00e1mites.\", \"crit\": [\"El buscador debe construir una l\u00ednea de tiempo que incluya de forma obligatoria las siguientes transacciones: ingreso a revisi\u00f3n del CFIA, tasaci\u00f3n, sellado de planos, ingresos a revisiones institucionales y municipales, sellado con permiso de construcci\u00f3n, cambios de responsabilidad, renuncias de profesionales, cambios de l\u00e1minas, modificaciones de boletas el\u00e9ctricas y la presentaci\u00f3n de la Declaraci\u00f3n Jurada para Proyectos con Obra El\u00e9ctrica.\", \"Los hitos dentro de la l\u00ednea de tiempo se deben ordenar de manera estrictamente descendente (del movimiento m\u00e1s reciente al m\u00e1s antiguo).\", \"Cada nodo de la l\u00ednea de tiempo debe renderizarse con un componente visual descriptivo (icono), nombre expl\u00edcito del tr\u00e1mite y la fecha y hora exacta de registro.\", \"El encabezado de la l\u00ednea de tiempo debe reflejar siempre los datos de confirmaci\u00f3n b\u00e1sicos del proyecto (C\u00f3digo CFIA, descripci\u00f3n de la obra y nombre del propietario) para validaci\u00f3n del usuario.\"]}, {\"n\": 13, \"ep\": \"RDD\", \"ti\": \"Recuperaci\u00f3n y descarga unificada de archivos documentales del proyecto\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Buscar, previsualizar y descargar la documentaci\u00f3n t\u00e9cnica y legal de soporte vinculada al expediente del proyecto directamente desde el buscador.\", \"p\": \"Eliminar la necesidad de iniciar sesi\u00f3n e interactuar de forma individual con las plataformas transaccionales nativas de planos y contratos.\", \"crit\": [\"El sistema debe permitir la localizaci\u00f3n y descarga directa de los siguientes tipos documentales asociados al proyecto: contrato de consultor\u00eda, requisitos documentales, planos sellados, motivos de rechazo del CFIA, informes de cumplimiento de instituciones, rechazo municipal, comprobantes de pago y permisos de construcci\u00f3n.\", \"El buscador debe aceptar t\u00e9rminos libres combinados con el tipo de documento (ej. \\\"planos sellados del proyecto X\\\" o \\\"contrato del proyecto Y\\\").\", \"La lista de resultados debe mostrar de forma expl\u00edcita la extensi\u00f3n y formato del archivo disponible (ej. PDF, DOCX, ZIP, DWG).\", \"Si un documento espec\u00edfico no se encuentra disponible en el repositorio debido a que la tipolog\u00eda u ordenanza del proyecto lo exime de ese requisito, el sistema debe autogenerar una nota t\u00e9cnica explicativa indicando que el archivo no aplica por la clasificaci\u00f3n del proyecto, en lugar de reflejar un error de archivo faltante.\"]}]}, {\"id\": \"sbd\", \"tab\": \"SBD + CIPT \u2014 Bit\u00e1cora y APT\", \"lbl\": \"Bit\u00e1cora Digital y Contratos APT\", \"desc\": \"Consulta de estado y descarga de bit\u00e1coras digitales, localizaci\u00f3n de contratos APT, georreferenciaci\u00f3n y datos registrales.\", \"stories\": [{\"n\": 14, \"ep\": \"SBD\", \"ti\": \"Consulta de estado, actividad y descarga de bit\u00e1coras digitales de obra\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Consultar el estado operativo, las anotaciones y descargar el cuerpo e im\u00e1genes adjuntas de la bit\u00e1cora digital de una obra.\", \"p\": \"Fiscalizar las directrices t\u00e9cnicas emitidas por los profesionales en el sitio de construcci\u00f3n y adjuntarlas como soporte de prueba en investigaciones de regencia.\", \"crit\": [\"El sistema debe permitir la localizaci\u00f3n de la bit\u00e1cora digital mediante el c\u00f3digo de proyecto CFIA.\", \"El buscador debe extraer y sintetizar el estado registral de la bit\u00e1cora (Apertura, Cierre, Parlizada, y todos los dem\u00e1s), el volumen total de anotaciones, la fecha de la \u00faltima actividad reportada y la lista de archivos adjuntos asociados a las notas de campo.\", \"El sistema debe empaquetar y permitir la descarga del documento de la bit\u00e1cora junto con sus adjuntos manteniendo sus nombres originales y tipos de archivo.\", \"Toda acci\u00f3n de consulta o descarga sobre el m\u00f3dulo de bit\u00e1cora digital debe generar un log obligatorio en la bit\u00e1cora de auditor\u00eda inmutable.\", \"El usuario podr\u00eda saoliciatar al sistema  calcular cu\u00e1ntos d\u00edas naturales han transcurrido desde la \u00faltima anotaci\u00f3n al d\u00eda de la consulta de un profesional espec\u00edfico.\", \"El usuario podr\u00eda saoliciatar al sistema calcular cu\u00e1ntos d\u00edas naturales han transcurrido entre cada anotaci\u00f3n hechas por un mismo profesional y mostrar el total de las anotaciones realizadas.\"]}, {\"n\": 15, \"ep\": \"CIPT\", \"ti\": \"Consulta de frecuencia de Localizaci\u00f3n de contratos y control registral en el sistema APT (Topograf\u00eda)\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Realizar b\u00fasquedas conceptuales e hist\u00f3ricas de los contratos tramitados ante la plataforma de Administraci\u00f3n de Proyectos de Topograf\u00eda (APT).\", \"p\": \"Centralizar el an\u00e1lisis de antecedentes de agrimensura y topograf\u00eda bajo el mismo motor de b\u00fasqueda de IA.\", \"crit\": [\"El sistema debe resolver b\u00fasquedas ingresando el n\u00famero de contrato APT, c\u00f3digo de proyecto, nombre asignado al contrato, o los nombres/identificaciones de la persona propietaria o contratante.\", \"El resultado en pantalla debe plasmar el estado legal y registral actualizado en el que se encuentra el contrato APT de dentro del flujo institucional.\", \"El motor debe soportar consultas temporales hist\u00f3ricas, permitiendo al funcionario interrogar el estado exacto en el que se encontraba un contrato APT en una fecha espec\u00edfica del pasado.\", \"La respuesta generada debe mostrar con precisi\u00f3n las marcas de tiempo correspondientes a la fecha de ingreso de planos al CFIA y la fecha de remisi\u00f3n a Registro Nacional.\"]}, {\"n\": 16, \"ep\": \"CIPT\", \"ti\": \"Extracci\u00f3n de informaci\u00f3n geogr\u00e1fica y fincas vinculadas a contratos APT\", \"us\": \"Persona Funcionaria DEP\", \"q\": \"Extraer los metadatos de georreferenciaci\u00f3n, n\u00fameros de finca y planos de catastro vinculados a un contrato APT.\", \"p\": \"Cruzar y verificar la consistencia de los datos espaciales y catastrales durante auditor\u00edas de ejercicio profesional.\", \"crit\": [\"El buscador debe procesar el texto de loscontratos y las bases de datos de APT para extraer y mostrar en pantalla las coordenadas geogr\u00e1ficas.\", \"El resultado debe tabular de forma limpia la totalidad de los n\u00fameros de finca y n\u00fameros de plano que se encuentran afectados o descritos dentro del contrato de topograf\u00eda consultado.\"]}]}, {\"id\": \"doc\", \"tab\": \"BADEP \u00b7 BACRC \u2014 Documentos DEP\", \"lbl\": \"Oficios Administrativos DEP y Procesos CRC\", \"desc\": \"B\u00fasqueda tem\u00e1tica y res\u00famenes IA de oficios DEP, b\u00fasqueda cruzada y an\u00e1lisis de procesos CRC, s\u00edntesis de acuerdos y laudos.\", \"stories\": [{\"n\": 17, \"ep\": \"BADEP\", \"ti\": \"B\u00fasqueda Tem\u00e1tica y An\u00e1lisis en Documentos Espec\u00edficos de la DEP\", \"us\": \"Funcionario DEP (Asistencia Administrativa)\", \"q\": \"Realizar b\u00fasquedas sem\u00e1nticas basadas en palabras clave o temas conceptuales dentro del repositorio de oficios resueltos por la Direcci\u00f3n de Ejercicio Profesional.\", \"p\": \"Localizar y reutilizar de manera oportuna criterios legales, directrices t\u00e9cnicas o respuestas institucionales previas emitidas sobre un tema recurrente.\", \"crit\": [\"El motor de b\u00fasqueda debe indexar tanto los metadatos estructurados como el contenido completo de los oficios administrativos almacenados en las carpetas y Workspace.\", \"El sistema debe recuperar correspondencia y oficios asociados a conceptos t\u00e9cnicos clave, incluyendo de forma obligatoria los siguientes t\u00f3picos: disputas o tablas de honorarios, rubros de c\u00e1lculo de hora profesional, vi\u00e1ticos (c\u00e1lculo de traslados y hospedajes), aplicaci\u00f3n del IVA en servicios de ingenier\u00eda/arquitectura, disputas de ejercicio profesional, alcances de competencias t\u00e9cnicas, conflictos de atinencias y validaci\u00f3n de perfiles profesionales.\", \"Los resultados deben desplegar una lista estructurada con los campos m\u00ednimos de identificaci\u00f3n: n\u00famero de oficio oficial, asunto tem\u00e1tico extra\u00eddo y fecha de emisi\u00f3n.\\n\\nLa tarjeta de resultados debe incluir un snippet o fragmento de 2 l\u00edneas m\u00e1ximo que contenga la palabra clave o el identificador utilizado para la b\u00fasqueda resaltado en amarillo suave.\", \"Si la consulta sem\u00e1ntica no encuentra coincidencias que superen el umbral m\u00ednimo de similitud, el sistema debe desplegar una notificaci\u00f3n clara indicando que no hay antecedentes documentales para esa tem\u00e1tica.\"]}, {\"n\": 18, \"ep\": \"BADEP\", \"ti\": \"Generaci\u00f3n de res\u00famenes ejecutivos asistidos por IA para oficios de la DEP\", \"us\": \"Funcionario DEP (Asistencia Administrativa)\", \"q\": \"Generar de forma autom\u00e1tica una s\u00edntesis estructurada del contenido de un oficio administrativo recuperado en la b\u00fasqueda.\", \"p\": \"Comprender la esencia, consideraciones t\u00e9cnicas y la resoluci\u00f3n del documento sin necesidad de realizar una lectura completa de archivos extensos.\", \"crit\": [\"Al seleccionar un oficio del listado de resultados, el usuario debe contar con una opci\u00f3n para invocar el motor de IA generativa y confeccionar un resumen.\", \"El resumen autogenerado debe estructurarse obligatoriamente bajo las siguientes secciones fijas: S\u00edntesis del contexto, puntos clave discutidos, n\u00famero de oficio formal, normativa citada y la resoluci\u00f3n o respuesta final brindada por la DEP.\", \"La interfaz debe incorporar un control interactivo para abrir o descargar el documento digital fuente original en una nueva pesta\u00f1a.\", \"El texto del resumen debe presentarse en un formato apto para ser copiado al portapapeles de manera sencilla o permitir su exportaci\u00f3n directa a un documento editable e independiente.\"]}, {\"n\": 19, \"ep\": \"BACRC\", \"ti\": \"B\u00fasqueda cruzada de oficios del Centro de Resoluci\u00f3n de Conflictos (CRC)\", \"us\": \"Funcionario DEP (CRC)\", \"q\": \"Filtrar y recuperar oficios de procesos del CRC parametrizados por la naturaleza del conflicto y rangos de tiempo.\", \"p\": \"Analizar los antecedentes documentales y las soluciones jur\u00eddicas adoptadas previamente en materias de resoluci\u00f3n alterna de conflictos.\", \"crit\": [\"El motor de b\u00fasqueda debe proveer filtros expl\u00edcitos para segregar los documentos de acuerdo con la clasificaci\u00f3n formal del proceso del CRC: Conciliaciones, Arbitrajes, Dispute Boards o Denuncias base.\", \"El sistema debe permitir el acotamiento de los resultados mediante la introducci\u00f3n de un a\u00f1o espec\u00edfico o a trav\u00e9s del establecimiento de un rango de fechas.\", \"La tarjeta de resultados del CRC debe renderizar los siguientes datos clave para garantizar su correcta identificaci\u00f3n: n\u00famero de oficio, tipo documental, tipo de proceso, n\u00famero de caso asignado por el Centro, nombres completos de las partes involucradas, tem\u00e1tica o asunto principal y el motivo o causa origen que desencaden\u00f3 el conflicto.\\n\\nLa tarjeta de resultados debe incluir un snippet o fragmento de 2 l\u00edneas m\u00e1ximo que contenga la palabra clave o el identificador utilizado para la b\u00fasqueda resaltado en amarillo suave.\", \"La consulta sem\u00e1ntica debe cruzar y emparejar t\u00e9rminos que coincidan tanto en las bases de datos transaccionales del CRC como en los textos internos de los laudos y acuerdos almacenados.\", \"Debe permitir la b\u00fasqueda por los tipos documentales: Acuerdos y laudos de conciliaci\u00f3n, denuncias, solicitudes de conciliaci\u00f3n, solicitudes de inspecci\u00f3n.\"]}, {\"n\": 20, \"ep\": \"BACRC\", \"ti\": \"An\u00e1lisis anal\u00edtico de tendencias y estad\u00edsticas sobre la documentaci\u00f3n del CRC\", \"us\": \"Funcionario DEP (CRC)\", \"q\": \"Formular consultas anal\u00edticas avanzadas a la IA para evaluar tendencias y m\u00e9tricas agregadas sobre los documentos de procesos del CRC en ventanas temporales.\", \"p\": \"Apoyar estudios estad\u00edsticos institucionales y robustecer los procesos de toma de decisiones estrat\u00e9gicas basados en la jurisprudencia del Centro.\", \"crit\": [\"El motor de IA debe ser capaz de computar y responder preguntas anal\u00edticas complejas formuladas en lenguaje natural sobre el conjunto de documentos recuperados (ej. \\\"\u00bfCu\u00e1l fue el motivo de disputa m\u00e1s com\u00fan en los arbitrajes del sector vial entre 2024 y 2025?\\\").\", \"El sistema debe permitir la aplicaci\u00f3n de filtros num\u00e9ricos avanzados basados en variables financieras como rangos de cuant\u00eda de los procesos y tipos de moneda utilizados, siempre y cuando estos datos residan indexados dentro de los documentos del caso.\", \"La respuesta anal\u00edtica debe explicitar de manera obligatoria las variables, el periodo de tiempo y los criterios de muestra documental que se consideraron para elaborar la s\u00edntesis estad\u00edstica.\", \"En caso de que el volumen de documentos recuperados para el filtro aplicado sea estad\u00edsticamente insignificante o insuficiente para formular una respuesta matem\u00e1tica confiable, la IA debe emitir un mensaje de advertencia indicando la falta de datos suficientes para el an\u00e1lisis.\"]}, {\"n\": 21, \"ep\": \"BACRC\", \"ti\": \"S\u00edntesis inteligente de acuerdos, laudos y denuncias del CRC\", \"us\": \"Funcionario DEP (CRC)\", \"q\": \"Solicitar a la IA un resumen anal\u00edtico enfocado de un documento legal espec\u00edfico del Centro de Resoluci\u00f3n de Conflictos.\", \"p\": \"Extraer de forma inmediata el n\u00facleo del acuerdo alcanzado o el sentido del laudo arbitral dictado.\", \"crit\": [\"El resumen especializado para documentos del CRC debe destacar de forma prioritaria y visible los siguientes elementos extra\u00eddos: nombres de las partes en conflicto, n\u00famero de expediente o caso, fecha exacta del cierre de la gesti\u00f3n, tipo de proceso y la cl\u00e1usula o detalle de los acuerdos pactados.\", \"Se deben incluir los controles de experiencia de usuario para copiar el texto resultante o exportar la s\u00edntesis hacia un reporte editable externo.\"]}]}, {\"id\": \"bair\", \"tab\": \"BAIR \u00b7 BARTH \u2014 Disciplinario\", \"lbl\": \"Informes de Regencia y Resoluciones de Tribunales de Honor\", \"desc\": \"B\u00fasqueda por tipo de proyecto y cat\u00e1logo de faltas, res\u00famenes IA, filtrado por recomendaci\u00f3n CAV y an\u00e1lisis de proporcionalidad de sanciones.\", \"stories\": [{\"n\": 22, \"ep\": \"BAIR\", \"ti\": \"Consulta de informaci\u00f3n territorial del contrato o proyecto\", \"us\": \"Funcionario DEP (CAV)\", \"q\": \"Buscar informes de regencia e inspecci\u00f3n filtrados por el tipo de obra o clasificaci\u00f3n t\u00e9cnica del proyecto constructivo.\", \"p\": \"Comparar la aplicaci\u00f3n de criterios e identificar patrones de incumplimiento t\u00e9cnico en obras de similar envergadura o naturaleza.\", \"crit\": [\"El buscador debe mapear los t\u00e9rminos de lenguaje natural con las clasificaciones formales de tipolog\u00edas de proyectos contenidas en la plataforma transaccional APC.\", \"Los resultados en pantalla deben mostrar el n\u00famero de caso institucional, el n\u00famero de oficio del informe y resaltar tipogr\u00e1ficamente las palabras clave exactas que generaron la coincidencia dentro del archivo.\\n\\nLa tarjeta de resultados debe incluir un snippet o fragmento de 2 l\u00edneas m\u00e1ximo que contenga la palabra clave o el identificador utilizado para la b\u00fasqueda resaltado en amarillo suave.\", \"El usuario puede restringir el n\u00famero m\u00e1ximo de ejemplos devueltos mediante comandos expl\u00edcitos insertados en la consulta de lenguaje natural (ej. \\\"Mencione \u00fanicamente 5 ejemplos de informes de regencia en condominios\\\").\"]}, {\"n\": 23, \"ep\": \"BAIR\", \"ti\": \"B\u00fasqueda avanzada de informes de regencia por cat\u00e1logo formal de presunciones y faltas\", \"us\": \"Funcionario DEP (CAV)\", \"q\": \"Interrogar al sistema para recuperar informes de regencia categorizados seg\u00fan el tipo de falta o presunci\u00f3n detectada durante las inspecciones de campo.\", \"p\": \"Analizar los expedientes precedentes y unificar el criterio t\u00e9cnico-legal que se plasmar\u00e1 en las nuevas actas de infracci\u00f3n.\", \"crit\": [\"El motor de IA debe indexar y clasificar conceptualmente los informes de regencia bas\u00e1ndose en el cat\u00e1logo institucional de faltas del CFIA, cubriendo de forma estricta los siguientes \u00edtems indexados:\\n\\nInfracciones de Tr\u00e1mite: Obras sin tr\u00e1mite (sin contrato formal) o sin finalizar procesos registrales.\\n\\nPermisos y \u00c1reas: Obras sin permiso de construcci\u00f3n municipal, excesos sobre \u00e1reas declaradas o modificaciones no autorizadas de \u00e1reas adicionales.\\n\\nNormativa y Contratos: Irrespeto flagrante a normativas t\u00e9cnicas vigentes o incumplimiento de cl\u00e1usulas contractuales.\\n\\nDeficiencias T\u00e9cnicas: Irregularidades o deficiencias constructivas, estructurales, el\u00e9ctricas o mec\u00e1nicas en la obra.\\n\\nProfesionales y Registro: Participaci\u00f3n de personas sin registro activo ante el CFIA, ejecuci\u00f3n de obras especializadas sin el acompa\u00f1amiento del profesional id\u00f3neo (el\u00e9ctrico/mec\u00e1nico) o labores realizadas fuera del \u00e1rea de competencia del colegiado.\\n\\nBit\u00e1cora e Instituciones: Incumplimientos graves del Reglamento Especial de Bit\u00e1cora (frecuencia de anotaciones omisa, falta de apertura), violaciones a acuerdos de conciliaci\u00f3n, uso de documentaci\u00f3n falsa o no emitida por entidades oficiales, omisi\u00f3n de estudios preliminares en topograf\u00eda, competencia desleal o falta de inscripci\u00f3n de planos catastrales.\\n\\nDict\u00e1menes: Presentaci\u00f3n extempor\u00e1nea de la Declaraci\u00f3n Jurada El\u00e9ctrica, inspecci\u00f3n deficiente de obras o emisi\u00f3n de aval\u00faos t\u00e9cnicos con datos no veraces u omisiones de informaci\u00f3n relevante.\", \"La consulta debe combinar la b\u00fasqueda de palabras clave dentro del texto libre del informe con los campos estructurados de las bases de datos de denuncias del CAV.\", \"El cat\u00e1logo que se debe manejar debe ser el mismo con el cual se ha parametrizado el sistema de WorkSpace, al momento de la consulta. As\u00ed mismo, los respositorios por \u00e1rea (SharePoint).\", \"El bloque de resultados en pantalla debe plasmar de forma obligatoria para cada coincidencia: Tipo de proyecto, n\u00famero de caso o n\u00famero de oficio.\\n\\nLa tarjeta de resultados debe incluir un snippet o fragmento de 2 l\u00edneas m\u00e1ximo que contenga la palabra clave o el identificador utilizado para la b\u00fasqueda resaltado en amarillo suave.\"]}, {\"n\": 24, \"ep\": \"BAIR\", \"ti\": \"Resumen estructurado de informes de regencia y dict\u00e1menes del CAV\", \"us\": \"Funcionario DEP (CAV)\", \"q\": \"Generar una s\u00edntesis automatizada de un informe de regencia espec\u00edfico recuperado.\", \"p\": \"Visualizar en un formato r\u00e1pido la naturaleza de las faltas encontradas en el sitio de la obra y las acciones correctivas recomendadas.\", \"crit\": [\"El resumen asistido por IA de un informe de regencia debe extraer y estructurar de manera limpia tres bloques obligatorios: S\u00edntesis del contexto de la inspecci\u00f3n, listado puntual de las presunciones o faltas detectadas y el detalle de las recomendaciones t\u00e9cnicas formuladas.\", \"La interfaz debe asegurar la presencia del bot\u00f3n de redirecci\u00f3n para abrir el archivo fuente completo que sirvi\u00f3 de base para la s\u00edntesis.\"]}, {\"n\": 25, \"ep\": \"BAIR\", \"ti\": \"Filtrado de informes de regencia por el tipo de recomendaci\u00f3n resolutiva del CAV\", \"us\": \"Funcionario DEP (CAV)\", \"q\": \"Buscar y agrupar informes de regencia utilizando como criterio de filtro el sentido de la recomendaci\u00f3n dictaminada por los analistas del CAV.\", \"p\": \"Estudiar las justificaciones t\u00e9cnicas y legales que motivaron el archivo o la escalaci\u00f3n de casos similares hacia esferas sancionatorias.\", \"crit\": [\"El sistema debe interpretar y filtrar los informes de regencia seg\u00fan la tipolog\u00eda m\u00ednima de recomendaciones finales del departamento: Archivo definitivo de la causa, Instauraci\u00f3n o env\u00edo formal a Tribunal de Honor, o bien la aplicaci\u00f3n de un Criterio de Oportunidad institucional.\", \"Los resultados en pantalla deben mostrar el n\u00famero de caso institucional, el n\u00famero de oficio del informe y resaltar tipogr\u00e1ficamente las palabras clave exactas que generaron la coincidencia dentro del archivo.\\n\\nLa tarjeta de resultados debe incluir un snippet o fragmento de 2 l\u00edneas m\u00e1ximo que contenga la palabra clave o el identificador utilizado para la b\u00fasqueda resaltado en amarillo suave.\"]}, {\"n\": 26, \"ep\": \"BARTH\", \"ti\": \"Resumen ejecutivo de fallos y resoluciones de los Tribunales de Honor\", \"us\": \"Funcionario DEP (Tribunales de Honor)\", \"q\": \"Obtener una s\u00edntesis automatizada de las resoluciones dictadas por los Tribunales de Honor asociadas a tipolog\u00edas de proyectos.\", \"p\": \"Identificar con rapidez los precedentes jurisprudenciales disciplinarios y evaluar el sentido de los fallos emitidos por el tribunal en casos an\u00e1logos.\", \"crit\": [\"El motor de IA debe procesar la resoluci\u00f3n seleccionada y confeccionar un resumen ejecutivo que identifique obligatoriamente: la s\u00edntesis f\u00e1ctica de la denuncia, los puntos clave de la deliberaci\u00f3n, el tipo de resoluci\u00f3n emitida y la naturaleza de la sanci\u00f3n disciplinaria impuesta junto con su respectivo per\u00edodo de vigencia o inhabilitaci\u00f3n.\"]}, {\"n\": 27, \"ep\": \"BARTH\", \"ti\": \"B\u00fasqueda indexada de resoluciones por naturaleza procesal penal/disciplinaria\", \"us\": \"Funcionario DEP (Tribunales de Honor)\", \"q\": \"Buscar y listar ejemplos de resoluciones emitidas por el Tribunal de Honor filtradas por el tipo de figura procesal o acto jur\u00eddico resuelto.\", \"p\": \"Consultar de qu\u00e9 manera se han resuelto incidentes u oposiciones procedimentales espec\u00edficas en el pasado.\", \"crit\": [\"El buscador debe clasificar e indexar los documentos del Tribunal de Honor para permitir filtros exactos por las siguientes categor\u00edas procesales: Solicitudes de suspensi\u00f3n de audiencias, solicitudes de conciliaci\u00f3n interna, aplicaciones de justicia restaurativa, incidentes de recusaci\u00f3n, incidentes de nulidad o recursos de apelaci\u00f3n/revocatoria presentados por las partes.\", \"Los resultados en pantalla deben mostrar el n\u00famero de caso institucional, el n\u00famero de oficio del informe y resaltar tipogr\u00e1ficamente las palabras clave exactas que generaron la coincidencia dentro del archivo.\\n\\nLa tarjeta de resultados debe incluir un snippet o fragmento de 2 l\u00edneas m\u00e1ximo que contenga la palabra clave o el identificador utilizado para la b\u00fasqueda resaltado en amarillo suave.\"]}, {\"n\": 28, \"ep\": \"BARTH\", \"ti\": \"An\u00e1lisis anal\u00edtico comparativo de proporcionalidad de sanciones disciplinarias\", \"us\": \"Funcionario DEP (Tribunales de Honor)\", \"q\": \"Formular preguntas anal\u00edticas a la IA para determinar los rangos de sanci\u00f3n y periodos de inhabilitaci\u00f3n m\u00e1s frecuentes aplicados a faltas espec\u00edficas.\", \"p\": \"Velar por la equidad, consistencia jur\u00eddica y el principio de proporcionalidad durante la redacci\u00f3n y deliberaci\u00f3n de nuevos fallos disciplinarios.\", \"crit\": [\"El motor de IA debe procesar el corpus de resoluciones del Tribunal de Honor para calcular e informar cu\u00e1les han sido las sanciones m\u00e1s frecuentes y los plazos promedio de suspensi\u00f3n dictados para un tipo de proyecto o una presunci\u00f3n de falta en particular.\", \"La respuesta debe desglosar ejemplos de casos reales indexados, indicando el tipo de sansi\u00f3n cometida y el periodo exacto de sanci\u00f3n determinado en la sentencia firme.\"]}]}, {\"id\": \"fp\", \"tab\": \"BAOFP \u00b7 BAMC \u2014 Formaci\u00f3n\", \"lbl\": \"Oficios de Formaci\u00f3n Profesional y Minutas de Comisiones\", \"desc\": \"B\u00fasqueda de oficios de Formaci\u00f3n Profesional, extracci\u00f3n de fundamentos normativos, b\u00fasqueda de minutas y s\u00edntesis anal\u00edtica.\", \"stories\": [{\"n\": 29, \"ep\": \"BAOFP\", \"ti\": \"Localizaci\u00f3n de oficios de Formaci\u00f3n Profesional por naturaleza de la gesti\u00f3n\", \"us\": \"Funcionario DEP (Formaci\u00f3n Profesional)\", \"q\": \"Buscar correspondencia y oficios resueltos por el Departamento de Formaci\u00f3n Profesional filtrados por la tipolog\u00eda del tr\u00e1mite acad\u00e9mico o curricular solicitado.\", \"p\": \"Recuperar de forma expedita dict\u00e1menes de atinencia o evaluaciones de planes de estudio que sirvan como base para resolver nuevas solicitudes.\", \"crit\": [\"El sistema debe catalogar y permitir la b\u00fasqueda de oficios de acuerdo con los siguientes tipos de solicitud formal: definici\u00f3n de perfil profesional, convalidaci\u00f3n de actualizaci\u00f3n profesional, consultas de atinencia t\u00e9cnica, solicitudes de actualizaci\u00f3n de grado acad\u00e9mico en el registro, evaluaciones curriculares de universidades o tr\u00e1mites de retiro voluntario de miembros.\", \"El usuario debe poder combinar en la barra de b\u00fasqueda la tipolog\u00eda del tr\u00e1mite con conceptos de texto libre (ej. \\\"atinencia t\u00e9cnica para ingenieros mec\u00e1nicos del a\u00f1o 2024\\\").\", \"El sistema debe proveer la visualizaci\u00f3n de resultados mostrando el fragmento del asunto extra\u00eddo del cuerpo del documento y el nombre del archivo.\\n\\nLa tarjeta de resultados debe incluir un snippet o fragmento de 2 l\u00edneas m\u00e1ximo que contenga la palabra clave o el identificador utilizado para la b\u00fasqueda resaltado en amarillo suave.\"]}, {\"n\": 30, \"ep\": \"BAOFP\", \"ti\": \"Extracci\u00f3n de fundamentos normativos en oficios de Formaci\u00f3n Profesional\", \"us\": \"Funcionario DEP (Formaci\u00f3n Profesional)\", \"q\": \"Solicitar a la IA una s\u00edntesis enfocada de un oficio de formaci\u00f3n profesional que a\u00edsle la base legal aplicada.\", \"p\": \"Conocer con precisi\u00f3n qu\u00e9 leyes, reglamentos internos o acuerdos de junta directiva sustentan el criterio emitido sin leer todo el documento.\", \"crit\": [\"El resumen de IA para el \u00e1rea de Formaci\u00f3n Profesional debe aislar y listar expl\u00edcitamente en una secci\u00f3n independiente toda la normativa legal, reglamentos del CFIA o decretos ejecutivos referenciados y utilizados por el analista para resolver el caso.\"]}, {\"n\": 31, \"ep\": \"BAMC\", \"ti\": \"B\u00fasqueda organizacional de minutas y actas de comisiones del CFIA\", \"us\": \"Funcionario DEP (Formaci\u00f3n Profesional)\", \"q\": \"Buscar minutas de sesiones y reuniones de trabajo de las diversas comisiones del CFIA utilizando filtros organizacionales y fechas.\", \"p\": \"Localizar los acuerdos espec\u00edficos tomados por los comit\u00e9s t\u00e9cnicos y dar seguimiento a las asignaciones institucionales.\", \"crit\": [\"El sistema debe permitir la localizaci\u00f3n precisa de minutas cruzando los siguientes datos: nombre o identificador de la comisi\u00f3n del CFIA, nombre de la actividad/reuni\u00f3n y la fecha o rango temporal (mes/a\u00f1o).\", \"El bloque de resultados en pantalla debe plasmar de forma obligatoria para cada coincidencia: el Nombre oficial de la comisi\u00f3n, el n\u00famero correlativo de la sesi\u00f3n, el a\u00f1o del acta y el nombre descriptivo de la actividad.\\n\\nLa tarjeta de resultados debe incluir un snippet o fragmento de 2 l\u00edneas m\u00e1ximo que contenga la palabra clave o el identificador utilizado para la b\u00fasqueda resaltado en amarillo suave.\"]}, {\"n\": 32, \"ep\": \"BAMC\", \"ti\": \"S\u00edntesis anal\u00edtica de acuerdos y compromisos en minutas de comisiones\", \"us\": \"Funcionario DEP (Formaci\u00f3n Profesional)\", \"q\": \"Solicitar a la IA la generaci\u00f3n de un resumen ejecutivo de un acta extensa de comisi\u00f3n.\", \"p\": \"Revisar r\u00e1pidamente la agenda discutida, los votos emitidos y la matriz de responsabilidades acordada en la sesi\u00f3n.\", \"crit\": [\"El resumen de IA de las minutas de comisiones debe destacar limpiamente: la s\u00edntesis de los temas tratados en el orden del d\u00eda, los puntos clave aprobados y la matriz de compromisos o tareas asignadas indicando el responsable y la fecha l\u00edmite si constan en el documento.\"]}]}]");
+
+const stabs=document.getElementById('stabs');
+const spanels=document.getElementById('spanels');
+GROUPS.forEach((g,gi)=>{
+  const tab=document.createElement('button');
+  tab.className='stab'+(gi===0?' on':'');
+  tab.textContent=g.tab;
+  tab.onclick=()=>{
+    document.querySelectorAll('.stab').forEach(t=>t.classList.remove('on'));
+    document.querySelectorAll('.spanel').forEach(p=>p.classList.remove('on'));
+    tab.classList.add('on');
+    document.getElementById('sp-'+g.id).classList.add('on');
+  };
+  stabs.appendChild(tab);
+
+  const panel=document.createElement('div');
+  panel.className='spanel'+(gi===0?' on':'');
+  panel.id='sp-'+g.id;
+  panel.innerHTML=`<div class="sg-lbl">${g.lbl}</div><div class="sg-desc">${g.desc}</div>`;
+
+  g.stories.forEach(s=>{
+    const clist=s.crit.map((c,i)=>`<li><div class="crit-n">${i+1}</div><div>${c}</div></li>`).join('');
+    const acc=document.createElement('div');
+    acc.className='sacc';
+    acc.innerHTML=`<div class="sacc-hd" onclick="toggleAcc(this)">
+      <div class="sacc-num">${s.n}</div>
+      <div class="sacc-ti">${s.ti}</div>
+      <span class="sacc-ep">${s.ep}</span>
+      <span class="sacc-ch">▾</span>
+    </div>
+    <div class="sacc-body">
+      <div class="hu-stmt">Como <strong>${s.us}</strong>, quiero <strong>${s.q}</strong> Para <strong>${s.p}</strong></div>
+      <div class="crit-title">Criterios de aceptación</div>
+      <ul class="crit-list">${clist}</ul>
+    </div>`;
+    panel.appendChild(acc);
+  });
+  spanels.appendChild(panel);
+});
+
+function toggleAcc(h){h.parentElement.classList.toggle('open')}
+</script>
+</body>
+</html>
